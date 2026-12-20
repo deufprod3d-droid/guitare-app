@@ -9,6 +9,7 @@ import Trainer from './pages/Trainer.jsx';
 import Fretboard from './pages/Fretboard.jsx';
 import Songs from './pages/Songs.jsx';
 import Ear from './pages/Ear.jsx';
+import Install from './Install.jsx';
 
 const TABS = [
   ['parcours', 'Parcours', Path],
@@ -57,6 +58,7 @@ export default function App() {
             <p className="sub">Ibanez AEWC621 · accordage standard Mi La Ré Sol Si Mi</p>
           </div>
           <div className="head-right">
+          <Install />
           {(timer.start || ms > 0) && tab !== 'journal' && (
             <a className={'session-chip' + (timer.start ? ' running' : '')} href="#journal">
               {timer.stopped ? 'Séance à enregistrer' : timer.start ? 'Séance' : 'Séance en pause'} <b>{fmtClock(ms)}</b>

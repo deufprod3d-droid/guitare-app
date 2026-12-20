@@ -394,3 +394,13 @@ input[type=number] { width: 8em; }
   .acc-row { grid-template-columns: minmax(0, 1fr) 3.5em 6em; }
   .acc-row .acc-bar { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* Installation */
+.install-help { position: relative; }
+.install-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: min(340px, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; box-shadow: 0 12px 40px #000a; }
+.install-pop ol { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 6px; }
+@media (max-width: 600px) { .install-pop { right: auto; left: 0; } }
+/* Écran d'accueil iPhone : laisser la place à l'encoche et à la barre du bas */
+.top { padding-top: max(24px, env(safe-area-inset-top, 0px)); }
+.foot { padding-bottom: max(40px, env(safe-area-inset-bottom, 0px)); }
+.player { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }

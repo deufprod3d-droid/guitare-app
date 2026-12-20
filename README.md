@@ -12,6 +12,20 @@ npm run dev
 Ouvre l'adresse affichée (http://localhost:5173). Le micro de l'accordeur ne marche
 qu'en `localhost` ou en HTTPS.
 
+## Installer sur un téléphone
+
+L'app est une PWA : une fois en ligne en HTTPS, elle s'installe sur l'écran
+d'accueil et fonctionne sans connexion (le micro de l'accordeur aussi).
+
+- **Mise en ligne** : `.github/workflows/deploy.yml` construit l'app et la publie sur
+  GitHub Pages à chaque envoi sur `main`. À activer une fois dans le dépôt :
+  Settings → Pages → Source : **GitHub Actions**.
+  Adresse : `https://<utilisateur>.github.io/guitare-app/`
+- **Android (Chrome)** : bouton « Installer l'app » dans l'en-tête, ou menu ⋮ → Installer l'application.
+- **iPhone (Safari)** : Partager → Sur l'écran d'accueil.
+
+Les données (progression, chansons, journal) restent dans le navigateur de chaque appareil.
+
 ## Sections
 
 - **Parcours** : 19 leçons en 5 étapes, progression enregistrée dans le navigateur.
@@ -29,6 +43,8 @@ qu'en `localhost` ou en HTTPS.
 - `src/music.js` : données (cordes, accords, rythmes, grilles, gammes, leçons)
 - `src/songs.js` : lecture des grilles, noms d'accords, transposition, chansons d'exemple
 - `src/store.js` : état partagé enregistré dans le navigateur, dates locales, chrono
+- `src/Install.jsx` : bouton et aide à l'installation
+- `public/` : icônes de l'app
 - `src/audio.js` : synthèse de corde (Karplus-Strong), métronome, détection de hauteur
 - `src/pages/` : une page par onglet
 - `src/components/ChordDiagram.jsx` : diagramme d'accord en SVG
