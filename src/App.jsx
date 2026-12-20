@@ -1,0 +1,89 @@
+import { useEffect, useState } from 'react';
+import { TIMER0, elapsed, fmtClock, useStored } from './store.js';
+import Journal from './pages/Journal.jsx';
+import Path from './pages/Path.jsx';
+import Tuner from './pages/Tuner.jsx';
+import Chords from './pages/Chords.jsx';
+import Rhythm from './pages/Rhythm.jsx';
+import Trainer from './pages/Trainer.jsx';
+import Fretboard from './pages/Fretboard.jsx';
+import Songs from './pages/Songs.jsx';
+import Ear from './pages/Ear.jsx';
+
+const TABS = [
+  ['parcours', 'Parcours', Path],
+  ['journal', 'Journal', Journal],
+  ['accordeur', 'Accordeur', Tuner],
+  ['accords', 'Accords', Chords],
+  ['rythme', 'Rythme', Rhythm],
+  ['exercices', 'Exercices', Trainer],
+  ['oreille', 'Oreille', Ear],
+  ['chansons', 'Chansons', Songs],
+  ['manche', 'Manche', Fretboard],
+];
+
+function currentTab() {
+  const h = window.location.hash.slice(1);
+  return TABS.some((t) => t[0] === h) ? h : 'parcours';
+}
+
+export default function App() {
+  const [tab, setTab] = useState(currentTab);
+  const [fr, setFr] = useStored('notation-fr', false);
+  const [timer] = useStored('practice-timer', TIMER0);
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!timer.start) return undefined;
+    const id = setInterval(() => setTick((x) => x + 1), 1000);
+    return () => clearInterval(id);
+  }, [timer.start]);
+  const ms = elapsed(timer);
+
+  useEffect(() => {
+    const onHash = () => { setTab(currentTab()); window.scrollTo(0, 0); };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const Page = TABS.find((t) => t[0] === tab)[2];
+
+  return (
+    <>
+      <header className="top band">
+        <div className="wrap head">
+          <div>
+            <h1>Apprendre la guitare</h1>
+            <p className="sub">Ibanez AEWC621 · accordage standard Mi La Ré Sol Si Mi</p>
+          </div>
+          <div className="head-right">
+          {(timer.start || ms > 0) && tab !== 'journal' && (
+            <a className={'session-chip' + (timer.start ? ' running' : '')} href="#journal">
+              {timer.stopped ? 'Séance à enregistrer' : timer.start ? 'Séance' : 'Séance en pause'} <b>{fmtClock(ms)}</b>
+            </a>
+          )}
+          <div className="seg" role="group" aria-label="Notation des notes">
+            <button type="button" id="nota-en" aria-pressed={!fr} onClick={() => setFr(false)}>C D E</button>
+            <button type="button" id="nota-fr" aria-pressed={fr} onClick={() => setFr(true)}>Do Ré Mi</button>
+          </div>
+          </div>
+        </div>
+        <nav className="wrap tabs scroll" aria-label="Sections">
+          {TABS.map(([id, label]) => (
+            <a key={id} href={'#' + id} aria-current={tab === id ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+      </header>
+      <main className="band">
+        <div className="wrap">
+          <Page key={tab} fr={fr} />
+        </div>
+      </main>
+      <footer className="band foot">
+        <div className="wrap">
+          15 minutes par jour valent mieux qu’une heure le dimanche. Les sons sont synthétisés dans le navigateur.
+        </div>
+      </footer>
+    </>
+  );
+}
