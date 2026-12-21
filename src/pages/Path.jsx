@@ -1,6 +1,8 @@
 import { useStored } from '../store.js';
 import { STAGES, STAGES_ELEC, CHORD } from '../music.js';
 import ChordDiagram from '../components/ChordDiagram.jsx';
+import GuitarHero from '../components/GuitarHero.jsx';
+import { GUITARS } from '../music.js';
 
 const TAB_LABEL = { accordeur: 'l’accordeur', accords: 'les accords', rythme: 'le rythme', exercices: 'les exercices', manche: 'le manche', riffs: 'les riffs', chansons: 'les chansons', journal: 'le journal', oreille: 'l’oreille' };
 
@@ -14,6 +16,7 @@ export default function Path({ guitar }) {
 
   return (
     <section>
+      <GuitarHero guitar={guitar ?? GUITARS.acoustique} />
       <div className="progress-head">
         <div>
           <h2>Ton parcours {guitar?.id === 'electrique' ? 'électrique' : 'acoustique'}</h2>

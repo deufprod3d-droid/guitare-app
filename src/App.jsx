@@ -13,6 +13,7 @@ import Install from './Install.jsx';
 import Riffs from './pages/Riffs.jsx';
 import { GUITARS } from './music.js';
 import { setVoice } from './audio.js';
+import { AcousticArt, ElectricArt } from './components/GuitarArt.jsx';
 
 const TABS = [
   ['parcours', 'Parcours', Path],
@@ -69,7 +70,9 @@ export default function App() {
             <div className="guitar-pick">
               <div className="seg" role="group" aria-label="Guitare">
                 {Object.values(GUITARS).map((g) => (
-                  <button type="button" key={g.id} id={'guitar-' + g.id} aria-pressed={g.id === guitar.id} onClick={() => setGuitarId(g.id)}>{g.label}</button>
+                  <button type="button" key={g.id} id={'guitar-' + g.id} aria-pressed={g.id === guitar.id} onClick={() => setGuitarId(g.id)}>
+                    {g.id === 'electrique' ? <ElectricArt className="mini" /> : <AcousticArt className="mini" />}{g.label}
+                  </button>
                 ))}
               </div>
               {elec && (

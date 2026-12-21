@@ -432,3 +432,48 @@ input[type=number] { width: 8em; }
 .hs-clamp { fill: #8d877c; }
 .elec-tips { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
 .elec-tips p { margin: 4px 0; }
+
+/* Guitares */
+.guitar-art { display: block; width: 100%; height: auto; }
+.guitar-art.mini { width: 46px; flex: none; }
+.guitar-pick .seg button { display: inline-flex; align-items: center; gap: 8px; }
+.ga-shadow { fill: #000; opacity: .55; }
+.ga-body { stroke: none; }
+.ga-bind { fill: none; stroke: #4a4a4a; stroke-width: 2.5; }
+.ga-bind.thin { stroke: #4a4a4a; stroke-width: 1.8; }
+.ga-shine { fill: none; stroke: #ffffff22; stroke-width: 6; stroke-linecap: round; }
+.ga-rosette { fill: none; stroke: #6b655c; stroke-width: 3; }
+.ga-hole { fill: #020202; }
+.ga-bridge { fill: #1a1a1a; stroke: #3a3a3a; }
+.ga-saddle, .ga-nut { fill: var(--ink); }
+.ga-board { fill: #1f1915; }
+.ga-fret { stroke: #8d877c; stroke-width: 1.4; }
+.ga-dot { fill: #6b655c; }
+.ga-head { fill: #151515; stroke: #3a3a3a; stroke-width: 1.2; }
+.ga-key { fill: #8d877c; }
+.ga-post { fill: #c9c2b6; }
+.ga-str { fill: none; stroke: #d9d2c6; }
+.ga-lock { fill: #3a3a3a; stroke: #8d877c; stroke-width: 1; }
+.ga-pickup { fill: #0a0a0a; stroke: #3a3a3a; stroke-width: 1.5; }
+.ga-pole { fill: #4a4a4a; }
+.ga-trem { fill: #2a2a2a; stroke: #6b655c; stroke-width: 1.5; }
+.ga-saddle-el { fill: #6b655c; }
+.ga-fine { fill: #8d877c; }
+.ga-arm { fill: none; stroke: #8d877c; stroke-width: 3; stroke-linecap: round; }
+.ga-knob { fill: #1a1a1a; stroke: #6b655c; stroke-width: 2; }
+.ga-switch { fill: #2a2a2a; }
+.ga-switch-tip { fill: var(--ink); }
+.guitar-hero { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(16px, 4vw, 48px); align-items: center; background: radial-gradient(ellipse at 30% 40%, #1d1d1d, #0c0c0c 70%); border: 1px solid var(--line); border-radius: 24px; padding: clamp(16px, 3vw, 32px); margin-bottom: 32px; }
+.gh-pic { min-height: 0; }
+.gh-pic.is-photo { display: grid; place-items: center; background: #050505; border-radius: 16px; overflow: hidden; }
+.gh-pic img { display: block; max-width: 100%; max-height: 380px; object-fit: contain; }
+.gh-text h3 { font-size: clamp(24px, 3vw, 32px); margin: 4px 0 8px; }
+.gh-text p { margin: 6px 0; }
+@media (max-width: 760px) {
+  .guitar-hero { grid-template-columns: minmax(0, 1fr); }
+  .guitar-pick .guitar-art.mini { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guitar-hero .gh-pic { animation: gh-in .35s ease-out; }
+  @keyframes gh-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+}

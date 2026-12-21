@@ -43,6 +43,7 @@ Les données (progression, chansons, journal) restent dans le navigateur de chaq
 ## Structure
 
 - `src/music.js` : données (cordes, accords, rythmes, grilles, gammes, leçons)
+- `src/components/GuitarArt.jsx`, `GuitarHero.jsx` : dessins des guitares et photo personnelle (gardée dans le navigateur)
 - `src/riffs.js` : riffs en tablature
 - `src/songs.js` : lecture des grilles, noms d'accords, transposition, chansons d'exemple
 - `src/store.js` : état partagé enregistré dans le navigateur, dates locales, chrono
