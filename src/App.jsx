@@ -5,6 +5,8 @@ import Path from './pages/Path.jsx';
 import Tuner from './pages/Tuner.jsx';
 import Chords from './pages/Chords.jsx';
 import Rhythm from './pages/Rhythm.jsx';
+import Studio from './pages/Studio.jsx';
+import { getStatus, onStatus, disconnectInput } from './studio/engine.js';
 import Trainer from './pages/Trainer.jsx';
 import Fretboard from './pages/Fretboard.jsx';
 import Songs from './pages/Songs.jsx';
@@ -21,6 +23,7 @@ const TABS = [
   ['accordeur', 'Accordeur', Tuner],
   ['accords', 'Accords', Chords],
   ['rythme', 'Rythme', Rhythm],
+  ['studio', 'Studio', Studio],
   ['riffs', 'Riffs', Riffs],
   ['exercices', 'Exercices', Trainer],
   ['oreille', 'Oreille', Ear],
@@ -41,6 +44,8 @@ export default function App() {
   const guitar = GUITARS[guitarId] ?? GUITARS.acoustique;
   const elec = guitar.id === 'electrique';
   const [timer] = useStored('practice-timer', TIMER0);
+  const [plugged, setPlugged] = useState(getStatus().connected);
+  useEffect(() => onStatus((st) => setPlugged(st.connected)), []);
 
   useEffect(() => { setVoice(elec ? elecTone : 'acoustic'); }, [elec, elecTone]);
   const [, setTick] = useState(0);
@@ -85,6 +90,12 @@ export default function App() {
           </div>
           <div className="head-right">
           <Install />
+          {plugged && tab !== 'studio' && (
+            <span className="session-chip plugged">
+              <a href="#studio">Guitare branchée</a>
+              <button type="button" id="unplug" aria-label="Débrancher la guitare" onClick={disconnectInput}>Couper</button>
+            </span>
+          )}
           {(timer.start || ms > 0) && tab !== 'journal' && (
             <a className={'session-chip' + (timer.start ? ' running' : '')} href="#journal">
               {timer.stopped ? 'Séance à enregistrer' : timer.start ? 'Séance' : 'Séance en pause'} <b>{fmtClock(ms)}</b>

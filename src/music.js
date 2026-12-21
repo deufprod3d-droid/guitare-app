@@ -124,8 +124,8 @@ export const STAGES_ELEC = [
   { name: 'Brancher et régler', lessons: [
     { id: 'el-parts', title: 'Découvrir ta GRGR330EX', tab: null,
       text: 'Deux micros humbuckers (manche et chevalet), un sélecteur à 5 positions, un bouton de volume, un de tonalité, et un vibrato à double blocage. Essaie les 5 positions du sélecteur sur le même accord : à un bout le micro chevalet, mordant, pour les riffs ; à l’autre le micro manche, plus rond ; au milieu, les deux.' },
-    { id: 'el-amp', title: 'Brancher l’ampli', tab: null,
-      text: 'Volume de l’ampli à zéro avant de brancher ou débrancher le jack. Commence en son clair : gain bas, graves, médiums et aigus à midi, puis monte le volume doucement. Sans ampli, un casque d’ampli ou une interface audio sur l’ordinateur font l’affaire.' },
+    { id: 'el-amp', title: 'Brancher l’ampli ou la carte son', tab: 'studio',
+      text: 'Volume à zéro avant de brancher ou débrancher le jack. Avec une carte son, branche la guitare dans l’entrée instrument (INST ou Hi-Z) et un casque sur la carte : l’onglet Studio sert d’ampli avec des effets. Commence en son clair, puis essaie Crunch et Rock.' },
     { id: 'el-trem', title: 'Le vibrato à double blocage', tab: null,
       text: 'Le sillet serre les cordes avec trois petites pièces vissées. Pour accorder aux mécaniques, desserre-les (clé Allen), accorde, resserre, puis ajuste avec les vis fines du chevalet. Pour le premier changement de cordes, suis un tutoriel pas à pas : c’est le réglage le plus délicat de cette guitare.' },
     { id: 'el-tune', title: 'Accorder', tab: 'accordeur',
