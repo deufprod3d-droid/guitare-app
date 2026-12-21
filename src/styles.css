@@ -560,8 +560,8 @@ a.btn:hover { border-color: #555; }
 .amp-led { width: 12px; height: 12px; border-radius: 50%; background: #3a1a12; box-shadow: inset 0 1px 2px #0008; flex: none; }
 .amp-led.on { background: var(--acc); box-shadow: 0 0 10px var(--acc), 0 0 2px #fff8 inset; }
 button.amp-tbtn { min-height: 38px; padding: 6px 14px; font-size: 13px; }
-.amp-knobs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; padding: 18px 12px 0; }
-@media (max-width: 640px) { .amp-knobs { grid-template-columns: repeat(3, 1fr); row-gap: 14px; } }
+.amp-knobs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 18px 12px 0; }
+@media (max-width: 720px) { .amp-knobs { grid-template-columns: repeat(4, 1fr); row-gap: 14px; } }
 .dial { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
 .dial-face { touch-action: none; cursor: ns-resize; border-radius: 50%; }
 .dial-face:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
@@ -595,3 +595,35 @@ button.foot[aria-pressed=true] { color: var(--acc); border-color: var(--acc); ba
 .wh { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .wh-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .wh-pick button { min-height: 32px; padding: 2px 8px; font-size: 12px; border-radius: 8px; }
+
+.amp-h { font-family: var(--disp); font-stretch: 112%; font-size: 14px; text-transform: uppercase; letter-spacing: .1em; color: var(--mut); margin: 0 0 8px; }
+.models { display: flex; gap: 10px; padding-bottom: 6px; }
+.models .model { flex: none; width: 168px; border-radius: 14px; padding: 0 0 12px; text-align: left; display: flex; flex-direction: column; gap: 2px; overflow: hidden; min-height: 112px; }
+.models .model b, .models .model > span:last-child { padding: 0 12px; }
+.models .model b { font-family: var(--disp); font-stretch: 112%; font-size: 16px; margin-top: 8px; }
+.models .model > span:last-child { font-size: 12.5px; font-weight: 400; color: var(--mut); line-height: 1.3; }
+.models .model[aria-pressed=true] { background: var(--panel2); color: var(--ink); border: 2px solid var(--acc); }
+.model-plate { display: block; height: 30px; border-bottom: 1px solid #0008; }
+/* habillages : couleurs de tolex et de façade, sans logo */
+.look-bf .model-plate, .amp.look-bf .amp-top { background: linear-gradient(#cfd3d6, #9fa6ab); }
+.look-tweed .model-plate, .amp.look-tweed .amp-top { background: repeating-linear-gradient(45deg, #c9a868 0 3px, #b8955a 3px 6px); }
+.look-plexi .model-plate, .amp.look-plexi .amp-top { background: linear-gradient(#e2c26e, #b8963f); }
+.look-jcm .model-plate, .amp.look-jcm .amp-top { background: linear-gradient(#d9b85c, #a8862f); }
+.look-vox .model-plate, .amp.look-vox .amp-top { background: linear-gradient(#c97a3d, #8f4f22); }
+.look-recto .model-plate, .amp.look-recto .amp-top { background: repeating-linear-gradient(135deg, #b9bcc0 0 4px, #8d9195 4px 6px, #c7cacd 6px 10px); }
+.look-acoustic .model-plate { background: linear-gradient(90deg, #6b4428, #9a6a3f, #6b4428); }
+.amp:not(.look-acoustic) .amp-top { color: #15110a; border-bottom-color: #0009; }
+.amp:not(.look-acoustic) .amp-top .amp-style { color: #2a2418; }
+.amp:not(.look-acoustic) .amp-top .amp-tbtn { background: #15110a; color: var(--ink); border-color: #15110a; }
+.amp:not(.look-acoustic) .amp-top .amp-tbtn[aria-pressed=true] { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); }
+.amp:not(.look-acoustic) .amp-led { box-shadow: inset 0 1px 2px #0008, 0 0 0 2px #15110a; }
+.amp.look-tweed { background: repeating-linear-gradient(45deg, #2a2116 0 3px, #241c12 3px 6px); border-color: #4a3a22; }
+.amp.look-tweed .dial-cap { fill: #2a1f12; }
+.amp.look-vox { background: radial-gradient(120% 80% at 50% 0%, #2c1d14, #150d08); border-color: #4a2e1a; }
+.amp.look-acoustic { background: radial-gradient(120% 80% at 50% 0%, #3b2a1d 0%, #23180f 60%, #170f09 100%); border-color: #4a3424; }
+.amp.look-plexi .dial-cap, .amp.look-jcm .dial-cap { fill: #121212; stroke: #b8963f; }
+.amp.look-bf .dial-cap { fill: #0d0d0d; stroke: #9fa6ab; }
+.amp-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 16px 18px 0; }
+.amp-cab select { min-height: 40px; }
+.ir { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.amp-note { margin: 10px 18px 0; color: var(--mut); }

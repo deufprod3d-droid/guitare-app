@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { useStored } from '../store.js';
 import { detectPitch } from '../audio.js';
 import { noteName } from '../music.js';
 import { PRESETS } from './presets.js';
+import { MODELS, CABS } from './amps.js';
 import * as E from './engine.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -73,7 +75,7 @@ export function Dial({ id, label, value, min, max, step = 0.01, def, fmt, onChan
 }
 
 const pct = (v) => Math.round(v * 100) + '';
-const db = (v) => (v > 0 ? '+' : '') + Math.round(v);
+const ten = (v) => (Math.round(v * 100) / 10).toLocaleString('fr-FR');
 const WH = [[-12, '−1 oct.'], [-5, '−4te'], [7, '+5te'], [12, '+1 oct.']];
 
 function Tuner({ fr }) {
@@ -105,19 +107,73 @@ function Tuner({ fr }) {
   );
 }
 
+function IrPicker({ cab, setCab, connected }) {
+  const [ir, setIr] = useStored('studio-ir', null);
+  const [msg, setMsg] = useState('');
+  const file = useRef(null);
+  async function pick(e) {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    setMsg('');
+    try {
+      const ab = await f.arrayBuffer();
+      const info = await E.loadIR(ab);
+      if (info.seconds > 3) setMsg('Ce fichier est long pour une IR (plus de 3 s) : le son risque d’avoir de l’écho.');
+      // on garde l'IR sur l'appareil si elle n'est pas trop lourde
+      if (ab.byteLength < 1_500_000) {
+        let bin = '';
+        const u8 = new Uint8Array(ab);
+        for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+        setIr({ name: f.name, b64: btoa(bin) });
+      } else {
+        setIr({ name: f.name, b64: null });
+        setMsg('Fichier trop lourd pour être gardé : il faudra le recharger la prochaine fois.');
+      }
+      setCab('ir');
+    } catch {
+      setMsg('Impossible de lire ce fichier. Choisis un fichier audio .wav.');
+    }
+  }
+  // recharge l'IR gardée quand on en a besoin
+  useEffect(() => {
+    if (cab !== 'ir' || !connected || E.hasIR() || !ir?.b64) return;
+    const bin = atob(ir.b64);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    E.loadIR(u8.buffer).catch(() => setMsg('L’IR gardée n’a pas pu être relue : recharge-la.'));
+  }, [cab, connected, ir]);
+  return (
+    <div className="ir">
+      <input ref={file} type="file" accept=".wav,audio/wav,audio/*" hidden onChange={pick} />
+      <button type="button" id="ir-load" className="small-btn" onClick={() => file.current.click()}>Charger une IR (.wav)</button>
+      {ir && <span className="muted small">IR : {ir.name}</span>}
+      {msg && <span className="warn small">{msg}</span>}
+    </div>
+  );
+}
+
 export default function Amp({ f, upd, setFx, guitar, connected, fr }) {
   const elec = guitar.id === 'electrique';
   const [tuner, setTuner] = useState(false);
-  const styles = PRESETS.filter((p) => (elec ? p.id !== 'acoustique' : !['metal', 'grunge'].includes(p.id)));
-  const gain = (v) => setFx((cur) => ({ ...cur, preset: 'perso', drive: { ...cur.drive, gain: v, on: v > 0.02 } }));
+  const m = MODELS[f.amp.model] ?? MODELS.plexi;
+  const strip = useRef(null);
+  useEffect(() => {
+    // garde l'ampli choisi visible dans la bande défilante
+    const el = strip.current?.querySelector('[aria-pressed=true]');
+    const box = strip.current;
+    if (el && box) box.scrollTo({ left: el.offsetLeft - box.offsetLeft - 8, behavior: 'smooth' });
+  }, [f.amp.model]);
+  const ampSet = (key) => upd('amp', key);
   const revb = (v) => setFx((cur) => ({ ...cur, preset: 'perso', reverb: { ...cur.reverb, mix: v, on: v > 0.01 } }));
+  const styles = PRESETS.filter((p) => (elec ? p.id !== 'acoustique' : !['metal', 'grunge', 'rock', 'solo'].includes(p.id)));
   const pedals = [
     ['comp', 'Compresseur', f.comp.on, <Dial key="d" id="amp-comp" label="Intensité" value={-f.comp.th} min={10} max={50} step={1} def={28} fmt={(v) => v} onChange={(v) => upd('comp', 'th')(-v)} size={56} disabled={!f.comp.on} />],
-    ['drive', 'Crunch', f.drive.on, <Dial key="d" id="amp-tone" label="Tonalité" value={f.drive.tone} min={0} max={1} def={0.6} fmt={pct} onChange={upd('drive', 'tone')} size={56} disabled={!f.drive.on} />],
+    ['drive', 'Overdrive', f.drive.on, <Dial key="d" id="amp-od" label="Gain" value={f.drive.gain} min={0} max={1} def={0.3} fmt={ten} onChange={upd('drive', 'gain')} size={56} disabled={!f.drive.on} />],
     ['whammy', 'Whammy', f.whammy.on, (
       <div key="d" className="wh">
         <div className="wh-pick" role="group" aria-label="Transposition du whammy">
-          {WH.map(([s, n]) => <button type="button" key={s} id={'wh-' + s} aria-pressed={f.whammy.semi === s} onClick={() => upd('whammy', 'semi')(s)}>{n}</button>)}
+          {WH.map(([s2, n]) => <button type="button" key={s2} id={'wh-' + s2} aria-pressed={f.whammy.semi === s2} onClick={() => upd('whammy', 'semi')(s2)}>{n}</button>)}
         </div>
         <Dial id="amp-wh-mix" label="Dosage" value={f.whammy.mix} min={0} max={1} def={0.5} fmt={pct} onChange={upd('whammy', 'mix')} size={56} disabled={!f.whammy.on} />
       </div>
@@ -129,44 +185,75 @@ export default function Amp({ f, upd, setFx, guitar, connected, fr }) {
 
   return (
     <div className="amp-wrap">
-      <div className="style-tiles" role="group" aria-label="Styles de son">
-        {styles.map((p) => (
-          <button type="button" key={p.id} id={'style-' + p.id} aria-pressed={f.preset === p.id} onClick={() => setFx(structuredClone(p.fx))}>
-            <b>{p.name}</b><span>{p.desc}</span>
-          </button>
-        ))}
+      <div>
+        <h4 className="amp-h">Styles</h4>
+        <div className="style-tiles" role="group" aria-label="Styles de son">
+          {styles.map((p) => (
+            <button type="button" key={p.id} id={'style-' + p.id} aria-pressed={f.preset === p.id} onClick={() => setFx(structuredClone(p.fx))}>
+              <b>{p.name}</b><span>{p.desc}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className={'amp' + (elec ? '' : ' acoustic')}>
+      <div>
+        <h4 className="amp-h">Amplis</h4>
+        <div ref={strip} className="models scroll" role="group" aria-label="Modèle d’ampli">
+          {Object.entries(MODELS).map(([id, mo]) => (
+            <button type="button" key={id} id={'model-' + id} className={'model look-' + mo.look} aria-pressed={f.amp.model === id} onClick={() => ampSet('model')(id)}>
+              <span className="model-plate" aria-hidden="true" />
+              <b>{mo.name}</b>
+              <span>{id === 'acoustic' ? 'Préampli d’électro-acoustique' : 'Inspiré du ' + mo.insp}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={'amp look-' + m.look}>
         <div className="amp-top">
           <span className={'amp-led' + (connected ? ' on' : '')} aria-hidden="true" />
-          <span className="amp-name">{elec ? 'Ampli électrique' : 'Ampli acoustique'}</span>
-          <span className="amp-style">{PRESETS.find((p) => p.id === f.preset)?.name ?? 'Perso'}</span>
+          <span className="amp-name">{m.name}</span>
+          <span className="amp-style">{m.look === 'acoustic' ? '' : 'inspiré du ' + m.insp + (m.era ? ' · ' + m.era : '')}</span>
           <button type="button" id="amp-tuner" className="amp-tbtn" aria-pressed={tuner} onClick={() => setTuner(!tuner)} disabled={!connected}>Accordeur</button>
         </div>
         {tuner && connected && <Tuner fr={fr} />}
         <div className="amp-knobs">
-          <Dial id="amp-gain" label="Gain" value={f.drive.on ? f.drive.gain : 0} min={0} max={1} def={0.3} fmt={pct} onChange={gain} />
-          <Dial id="amp-low" label="Graves" value={f.amp.low} min={-12} max={12} step={1} def={0} fmt={db} onChange={upd('amp', 'low')} />
-          <Dial id="amp-mid" label="Médiums" value={f.amp.mid} min={-12} max={12} step={1} def={0} fmt={db} onChange={upd('amp', 'mid')} />
-          <Dial id="amp-high" label="Aigus" value={f.amp.high} min={-12} max={12} step={1} def={0} fmt={db} onChange={upd('amp', 'high')} />
-          <Dial id="amp-rev" label="Réverb" value={f.reverb.on ? f.reverb.mix : 0} min={0} max={1} def={0.2} fmt={pct} onChange={revb} />
-          <Dial id="amp-vol" label="Volume" value={f.vol} min={0} max={1.5} def={0.8} fmt={pct} onChange={upd('vol')} />
+          <Dial id="amp-gain" label="Gain" value={f.amp.gain} min={0} max={1} def={0.5} fmt={ten} onChange={ampSet('gain')} disabled={!m.stages.length} />
+          <Dial id="amp-low" label="Graves" value={f.amp.bass} min={0} max={1} def={0.5} fmt={ten} onChange={ampSet('bass')} />
+          <Dial id="amp-mid" label="Médiums" value={f.amp.mid} min={0} max={1} def={0.5} fmt={ten} onChange={ampSet('mid')} />
+          <Dial id="amp-high" label="Aigus" value={f.amp.treble} min={0} max={1} def={0.5} fmt={ten} onChange={ampSet('treble')} />
+          <Dial id="amp-pres" label="Présence" value={f.amp.presence} min={0} max={1} def={0.5} fmt={ten} onChange={ampSet('presence')} />
+          <Dial id="amp-rev" label="Réverb" value={f.reverb.on ? f.reverb.mix : 0} min={0} max={1} def={0.2} fmt={ten} onChange={revb} />
+          <Dial id="amp-vol" label="Volume" value={f.vol} min={0} max={1.5} def={0.8} fmt={ten} onChange={upd('vol')} />
         </div>
+        <div className="amp-cab">
+          <label className="field inline">Baffle
+            <select id="amp-cab" value={f.amp.cab} onChange={(e) => ampSet('cab')(e.target.value)}>
+              <option value="auto">{m.cab ? 'D’origine (' + CABS[m.cab].name + ')' : 'Aucun (acoustique)'}</option>
+              <option value="off">Sans baffle</option>
+              <option value="ir">Mon IR</option>
+            </select>
+          </label>
+          <IrPicker cab={f.amp.cab} setCab={ampSet('cab')} connected={connected} />
+        </div>
+        {f.amp.cab === 'ir' && !E.hasIR() && connected && <p className="amp-note small">Charge un fichier IR pour l’entendre ; en attendant, le baffle d’origine reste actif.</p>}
       </div>
 
-      <div className="pedals">
-        {pedals.map(([id, name, on, body]) => (
-          <div key={id} className={'stomp' + (on ? ' on' : '')}>
-            <div className="stomp-head">
-              <span className="stomp-led" aria-hidden="true" />
-              <b>{name}</b>
+      <div>
+        <h4 className="amp-h">Pédales</h4>
+        <div className="pedals">
+          {pedals.map(([id, name, on, body]) => (
+            <div key={id} className={'stomp' + (on ? ' on' : '')}>
+              <div className="stomp-head">
+                <span className="stomp-led" aria-hidden="true" />
+                <b>{name}</b>
+              </div>
+              {body}
+              <button type="button" id={'stomp-' + id} className="foot" aria-pressed={on} aria-label={(on ? 'Couper ' : 'Allumer ') + name}
+                onClick={() => upd(id, 'on')(!on)}>{on ? 'ON' : 'OFF'}</button>
             </div>
-            {body}
-            <button type="button" id={'stomp-' + id} className="foot" aria-pressed={on} aria-label={(on ? 'Couper ' : 'Allumer ') + name}
-              onClick={() => upd(id, 'on')(!on)}>{on ? 'ON' : 'OFF'}</button>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
       {f.whammy.on && !E.hasWhammy() && connected && <p className="warn small">Le whammy ne marche pas dans ce navigateur.</p>}
     </div>

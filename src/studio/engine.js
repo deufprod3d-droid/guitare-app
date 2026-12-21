@@ -1,5 +1,6 @@
 import { ac } from '../audio.js';
 import { WORKLET_CODE } from './worklets.js';
+import { createAmp } from './amps.js';
 
 // ---------- Graphe du studio ----------
 // guitare → canal → gain d'entrée → gate → compresseur → saturation → ampli (EQ) → baffle
@@ -40,7 +41,7 @@ function send(c, build) {
 }
 
 function driveCurve(amount) {
-  const k = 1 + amount * 80;
+  const k = 1 + amount * 40;
   const n = 2048;
   const curve = new Float32Array(n);
   const norm = Math.tanh(k);
@@ -75,7 +76,11 @@ async function build() {
 
   const master = c.createGain();
   master.gain.value = 0.9;
-  master.connect(c.destination);
+  // limiteur de sécurité : jamais de saturation numérique dans le casque
+  const limiter = c.createDynamicsCompressor();
+  limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20;
+  limiter.attack.value = 0.002; limiter.release.value = 0.1;
+  master.connect(limiter).connect(c.destination);
   const tap = c.createMediaStreamDestination();
   master.connect(tap);
 
@@ -119,7 +124,7 @@ async function build() {
 
   const drive = stage(c, (c2) => {
     const pre = c2.createGain();
-    const hp = c2.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 120;
+    const hp = c2.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 450; hp.Q.value = 0.6;
     const sh = c2.createWaveShaper(); sh.oversample = '4x';
     const tone = c2.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 5000;
     const post = c2.createGain();
@@ -156,18 +161,7 @@ async function build() {
     return { first: aps[0], last: aps[5], lfo };
   });
 
-  const low = c.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 120;
-  const mid = c.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 800; mid.Q.value = 0.8;
-  const high = c.createBiquadFilter(); high.type = 'highshelf'; high.frequency.value = 3200;
-  low.connect(mid).connect(high);
-
-  const cab = stage(c, (c2) => {
-    const hp = c2.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 85;
-    const lp = c2.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4800; lp.Q.value = 0.9;
-    const notch = c2.createBiquadFilter(); notch.type = 'peaking'; notch.frequency.value = 2500; notch.gain.value = 3;
-    hp.connect(notch).connect(lp);
-    return { first: hp, last: lp };
-  });
+  const amp = createAmp(c);
 
   const chorus = send(c, (c2) => {
     const d = c2.createDelay(0.05); d.delayTime.value = 0.014;
@@ -198,9 +192,8 @@ async function build() {
   trim.connect(gate).connect(comp.input);
   comp.output.connect(whammy.input);
   whammy.output.connect(drive.input);
-  drive.output.connect(low);
-  high.connect(cab.input);
-  cab.output.connect(phaser.input);
+  drive.output.connect(amp.input);
+  amp.output.connect(phaser.input);
   phaser.output.connect(chorus.input);
   chorus.output.connect(delay.input);
   delay.output.connect(reverb.input);
@@ -217,7 +210,7 @@ async function build() {
   const nd = noise.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
 
-  S = { c, worklets, master, tap, split, chL, chR, trim, meter, tunerAn, meterL, meterR, gate, whammy, phaser, comp, drive, low, mid, high, cab, chorus, delay, reverb, vol, monitor, recNode, drums, loops, noise, stream: null, src: null, layers: [], jobs: new Map() };
+  S = { c, worklets, master, tap, split, chL, chR, trim, meter, tunerAn, meterL, meterR, gate, whammy, phaser, comp, drive, amp, chorus, delay, reverb, vol, monitor, recNode, drums, loops, noise, stream: null, src: null, layers: [], jobs: new Map() };
   if (recNode) {
     recNode.port.onmessage = (e) => {
       const cb = S.jobs.get(e.data.id);
@@ -236,7 +229,7 @@ function setStatus(next) { status = { ...status, ...next }; listeners.forEach((f
 export const hasLooper = () => !!S?.worklets;
 
 export function ensure() {
-  if (!ready) ready = build().catch((e) => { ready = null; throw e; });
+  if (!ready) ready = build().then((s) => { if (lastFx) applyFx(lastFx); return s; }).catch((e) => { ready = null; throw e; });
   return ready;
 }
 
@@ -306,6 +299,16 @@ export function readTunerInput() {
   S.tunerAn.getFloatTimeDomainData(tunerBuf);
   return { buf: tunerBuf, sr: S.c.sampleRate };
 }
+// IR de baffle chargée par l'utilisateur (fichier .wav)
+export async function loadIR(arrayBuffer) {
+  const s = await ensure();
+  const buf = await s.c.decodeAudioData(arrayBuffer.slice(0));
+  s.amp.setIR(buf);
+  if (lastFx) applyFx(lastFx);
+  return { seconds: buf.duration, channels: buf.numberOfChannels };
+}
+export const hasIR = () => !!S?.amp.hasIR();
+
 export const hasWhammy = () => !!S?.whammy.node;
 
 export function latencyMs() {
@@ -315,7 +318,9 @@ export function latencyMs() {
 
 // ---------- Effets ----------
 let lastCurve = -1;
+let lastFx = null;
 export function applyFx(fx) {
+  lastFx = fx;
   if (!S) return;
   const c = S.c;
   S.gate.port?.postMessage({ on: fx.gate.on, db: fx.gate.th });
@@ -324,7 +329,7 @@ export function applyFx(fx) {
   S.drive.set(fx.drive.on);
   if (fx.drive.gain !== lastCurve) { S.drive.sh.curve = driveCurve(fx.drive.gain); lastCurve = fx.drive.gain; }
   smooth(S.drive.tone.frequency, 1500 + fx.drive.tone * 7000, c);
-  smooth(S.drive.post.gain, 0.32 * (1 - fx.drive.gain * 0.4), c);
+  smooth(S.drive.post.gain, 0.35 * (1 - fx.drive.gain * 0.3), c);
   const wh = fx.whammy ?? { on: false };
   const whOn = wh.on && !!S.whammy.node;
   S.whammy.node?.port.postMessage({ semi: wh.semi ?? -12 });
@@ -333,10 +338,7 @@ export function applyFx(fx) {
   const ph = fx.phaser ?? { on: false };
   S.phaser.mix(ph.on ? ph.mix : 0);
   smooth(S.phaser.lfo.frequency, 0.1 + (ph.rate ?? 0.3) * 3, c);
-  smooth(S.low.gain, fx.amp.low, c);
-  smooth(S.mid.gain, fx.amp.mid, c);
-  smooth(S.high.gain, fx.amp.high, c);
-  S.cab.set(fx.amp.cab);
+  S.amp.set(fx.amp);
   S.chorus.mix(fx.chorus.on ? fx.chorus.mix : 0);
   smooth(S.chorus.lfo.frequency, 0.2 + fx.chorus.rate * 3, c);
   smooth(S.delay.d.delayTime, fx.delay.time, c);

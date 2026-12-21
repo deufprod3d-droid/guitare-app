@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ac } from '../audio.js';
 import { useStored } from '../store.js';
 import { Tempo } from './Rhythm.jsx';
-import { PRESETS, STYLES, BASE } from '../studio/presets.js';
+import { PRESETS, STYLES, withDefaults } from '../studio/presets.js';
+import { MODELS } from '../studio/amps.js';
 import * as E from '../studio/engine.js';
 import Amp from '../studio/Amp.jsx';
 
@@ -183,12 +184,12 @@ function Pedal({ id, name, on, setOn, children }) {
 function FxBoard({ guitar, bpm, connected, fr }) {
   const [view, setView] = useStored('studio-view', 'ampli');
   const acoustic = guitar.id !== 'electrique';
-  const [fx, setFx] = useStored('studio-fx-' + guitar.id, PRESETS.find((p) => p.id === (acoustic ? 'acoustique' : 'crunch')).fx);
-  const f = { ...structuredClone(BASE), ...fx };
+  const [fx, setFx] = useStored('studio-fx2-' + guitar.id, PRESETS.find((p) => p.id === (acoustic ? 'acoustique' : 'crunch')).fx);
+  const f = withDefaults(fx);
   useEffect(() => { E.applyFx(f); });
 
   const upd = (pedal, key) => (v) => setFx((cur) => {
-    const base = { ...structuredClone(BASE), ...cur, preset: 'perso' };
+    const base = { ...withDefaults(cur), preset: 'perso' };
     if (key) base[pedal] = { ...base[pedal], [key]: v };
     else base[pedal] = v;
     return base;
@@ -236,17 +237,22 @@ function FxBoard({ guitar, bpm, connected, fr }) {
           <Knob id="fx-wh-semi" label="Transposition" value={f.whammy.semi} min={-12} max={12} step={1} fmt={(v) => (v > 0 ? '+' : '') + v + ' demi-tons'} onChange={upd('whammy', 'semi')} />
           <Knob id="fx-wh-mix" label="Dosage" value={f.whammy.mix} min={0} max={1} step={0.01} fmt={pct} onChange={upd('whammy', 'mix')} />
         </Pedal>
-        <Pedal id="drive" name="Saturation" on={f.drive.on} setOn={upd('drive', 'on')}>
+        <Pedal id="drive" name="Overdrive" on={f.drive.on} setOn={upd('drive', 'on')}>
           <Knob id="fx-drive-gain" label="Gain" value={f.drive.gain} min={0} max={1} step={0.01} fmt={pct} onChange={upd('drive', 'gain')} />
           <Knob id="fx-drive-tone" label="Tonalité" value={f.drive.tone} min={0} max={1} step={0.01} fmt={pct} onChange={upd('drive', 'tone')} />
         </Pedal>
         <Pedal id="amp" name="Ampli">
-          <Knob id="fx-low" label="Graves" value={f.amp.low} min={-12} max={12} step={1} fmt={db} onChange={upd('amp', 'low')} />
-          <Knob id="fx-mid" label="Médiums" value={f.amp.mid} min={-12} max={12} step={1} fmt={db} onChange={upd('amp', 'mid')} />
-          <Knob id="fx-high" label="Aigus" value={f.amp.high} min={-12} max={12} step={1} fmt={db} onChange={upd('amp', 'high')} />
-          <label className="toggle"><input type="checkbox" id="fx-cab" checked={f.amp.cab} onChange={(e) => upd('amp', 'cab')(e.target.checked)} /> Baffle de guitare</label>
+          <label className="field">Modèle
+            <select id="fx-amp-model" value={f.amp.model} onChange={(e) => upd('amp', 'model')(e.target.value)}>
+              {Object.entries(MODELS).map(([id, mo]) => <option key={id} value={id}>{mo.name}</option>)}
+            </select>
+          </label>
+          {[['gain', 'Gain'], ['bass', 'Graves'], ['mid', 'Médiums'], ['treble', 'Aigus'], ['presence', 'Présence']].map(([k, n]) => (
+            <Knob key={k} id={'fx-amp-' + k} label={n} value={f.amp[k]} min={0} max={1} step={0.01} fmt={(v) => (Math.round(v * 100) / 10).toLocaleString('fr-FR')} onChange={upd('amp', k)} />
+          ))}
+          <label className="toggle"><input type="checkbox" id="fx-cab" checked={f.amp.cab !== 'off'} onChange={(e) => upd('amp', 'cab')(e.target.checked ? 'auto' : 'off')} /> Baffle</label>
         </Pedal>
- <Pedal id="phaser" name="Phaser" on={f.phaser.on} setOn={upd('phaser', 'on')}>
+        <Pedal id="phaser" name="Phaser" on={f.phaser.on} setOn={upd('phaser', 'on')}>
           <Knob id="fx-ph-rate" label="Vitesse" value={f.phaser.rate} min={0} max={1} step={0.01} fmt={pct} onChange={upd('phaser', 'rate')} />
           <Knob id="fx-ph-mix" label="Dosage" value={f.phaser.mix} min={0} max={1} step={0.01} fmt={pct} onChange={upd('phaser', 'mix')} />
         </Pedal>
