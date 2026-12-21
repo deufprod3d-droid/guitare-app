@@ -627,3 +627,188 @@ button.foot[aria-pressed=true] { color: var(--acc); border-color: var(--acc); ba
 .amp-cab select { min-height: 40px; }
 .ir { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .amp-note { margin: 10px 18px 0; color: var(--mut); }
+
+/* ---------- Studio : rack sombre ---------- */
+.rack { --glow: var(--acc); position: relative; margin-top: 16px; padding: clamp(12px, 2.4vw, 26px); border-radius: 24px; border: 1px solid #2a2a2a;
+  background-color: #19191a;
+  background-image: radial-gradient(circle, #070707 0 1.7px, transparent 2.1px), linear-gradient(#1d1d1e, #121213);
+  background-size: 10px 10px, 100% 100%;
+  box-shadow: inset 0 1px 0 #333, 0 20px 40px #000a; display: grid; gap: 16px; }
+/* écran */
+.screen { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 12px; padding: 12px; border-radius: 20px;
+  background: linear-gradient(180deg, #030303, #0a0a0a); border: 1px solid #2b2b2b;
+  box-shadow: inset 0 0 0 4px #0d0d0d, inset 0 10px 30px #000, 0 1px 0 #3a3a3a; }
+.scr-card { position: relative; border-radius: 16px; background: linear-gradient(#141415, #0b0b0c); border: 1px solid #232325; padding: 14px; min-width: 0;
+  box-shadow: inset 0 1px 0 #ffffff0d; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.scr-title { align-self: flex-start; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #77706a; }
+.tuner-gauge { width: 100%; max-width: 200px; }
+.tg-track { fill: none; stroke: #2a2a2c; stroke-width: 9; stroke-linecap: round; }
+.tg-ok { fill: none; stroke: #6fcf7d; stroke-width: 9; stroke-linecap: round; opacity: .55; }
+.tg-needle { stroke: var(--glow); stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 4px var(--glow)); }
+.tg-tip { fill: var(--glow); filter: drop-shadow(0 0 6px var(--glow)); }
+.tg-hub { fill: #d9d4cc; }
+.tuner-card.ok .tg-needle, .tuner-card.ok .tg-tip { stroke: #6fcf7d; fill: #6fcf7d; filter: drop-shadow(0 0 6px #6fcf7d); }
+.tuner-note { font: 800 36px/1 var(--disp); font-stretch: 112%; margin-top: -6px; color: var(--ink); }
+.tuner-card.ok .tuner-note { color: #6fcf7d; text-shadow: 0 0 14px #6fcf7d88; }
+.tuner-hz { font-size: 14px; color: #9b948a; font-variant-numeric: tabular-nums; }
+.tuner-hint { font-size: 13px; color: #c9c2b8; }
+.scr-switch { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #77706a; margin-top: 4px; }
+.scr-switch button { width: 46px; height: 26px; min-height: 0; padding: 0; border-radius: 999px; background: #262628; border: 1px solid #3a3a3c; position: relative; }
+.scr-switch button i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #8a847c; transition: transform .15s; }
+.scr-switch button[aria-checked=true] { background: #3a1a12; border-color: var(--glow); }
+.scr-switch button[aria-checked=true] i { transform: translateX(20px); background: var(--glow); box-shadow: 0 0 8px var(--glow); }
+/* molette des styles */
+.wheel-card { padding: 6px 10px 12px; justify-content: center; }
+.wheel { position: relative; width: 100%; height: 230px; overflow-y: auto; scrollbar-width: none; scroll-snap-type: y proximity; padding-block: 95px;
+  mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); }
+.wheel::-webkit-scrollbar { display: none; }
+.wheel-item { display: block; width: 100%; background: none; border: 0; border-radius: 10px; min-height: 0; padding: 6px 8px; scroll-snap-align: center;
+  font-family: var(--disp); font-stretch: 100%; font-weight: 800; line-height: 1.1; text-align: center; transition: font-size .2s, color .2s; }
+.wheel-item.d0 { font-size: clamp(26px, 3.2vw, 38px); color: #f6f1ea; text-shadow: 0 0 18px #ffffff30, 0 2px 0 #000; }
+.wheel-item.d1 { font-size: 24px; color: #6d6760; }
+.wheel-item.d2 { font-size: 20px; color: #47423d; }
+.wheel-item.d3 { font-size: 18px; color: #2f2c29; }
+.wheel-item[aria-pressed=true] { background: none; color: #f6f1ea; }
+.wheel-item:hover { color: #cfc8be; }
+.wheel-arrow { min-height: 30px; padding: 0 14px; background: none; border: 0; color: #6d6760; font-size: 12px; }
+.wheel-arrow:hover { color: var(--glow); }
+.wheel-desc { margin: 2px 0 0; font-size: 13px; color: #8e877e; text-align: center; min-height: 2.6em; }
+/* fiche ampli */
+.info-card { align-items: stretch; text-align: left; }
+.info-model { font: 800 26px/1.1 var(--disp); font-stretch: 112%; color: #f6f1ea; margin-top: 4px; }
+.info-insp { font-size: 13px; color: #8e877e; margin-bottom: 8px; }
+.scr-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #77706a; }
+.scr-field select { background: #070707; border-color: #2c2c2e; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--ink); width: 100%; }
+.info-note { font-size: 12px; color: #8e877e; margin-top: 6px; }
+.info-note a { color: #b5aea4; }
+.info-card .ir { margin-top: 8px; }
+/* onglets des amplis */
+.rack-tabs { display: flex; align-items: center; gap: 2px; justify-self: center; max-width: 100%; padding: 5px 8px; border-radius: 999px;
+  background: #070707; border: 1px solid #2b2b2b; box-shadow: inset 0 2px 6px #000, 0 1px 0 #333; }
+.rack-tabs button { flex: none; background: none; border: 0; min-height: 38px; padding: 6px 12px; border-radius: 999px; font-size: 13px; letter-spacing: .08em;
+  text-transform: uppercase; color: #6f6962; font-weight: 600; position: relative; }
+.rack-tabs button:hover { color: #cfc8be; }
+.rack-tabs button[aria-pressed=true] { background: none; color: var(--glow); text-shadow: 0 0 10px var(--glow); }
+.rack-tabs button[aria-pressed=true]::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--glow); box-shadow: 0 0 6px var(--glow); }
+.rack-led { flex: none; width: 10px; height: 10px; border-radius: 50%; margin: 0 8px 0 4px; background: #3a3a3a; }
+.rack-led.on { background: #fff; box-shadow: 0 0 10px #fff, 0 0 3px #fff; }
+/* façade de l'ampli : caoutchouc nervuré */
+.rack-unit { position: relative; padding: 0 26px; }
+.rack-ear { position: absolute; top: 0; bottom: 0; width: 26px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 18px 0;
+  background: linear-gradient(90deg, #2a2a2b, #161617); border: 1px solid #333; }
+.rack-ear.l { left: 0; border-radius: 12px 0 0 12px; }
+.rack-ear.r { right: 0; border-radius: 0 12px 12px 0; }
+.rack-ear i { width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #9a9a9a, #3a3a3a 70%); box-shadow: inset 0 0 0 1px #111; }
+.rack-face { border-radius: 18px; padding: 22px 16px 20px; position: relative; overflow: hidden;
+  background-color: #151414;
+  background-image:
+    repeating-linear-gradient(90deg, #ffffff06 0 3px, transparent 3px 7px, #00000055 7px 9px, transparent 9px 22px),
+    radial-gradient(120% 90% at 50% 0%, #2a2525 0%, #151414 60%, #0d0c0c 100%);
+  border: 1px solid #2e2a2a; box-shadow: inset 0 2px 0 #ffffff10, inset 0 -4px 10px #000, 0 10px 24px #0009; }
+.rack-knobs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.rack .dial-face { width: min(92px, 100%) !important; height: auto !important; aspect-ratio: 1; }
+.rack .dial-face svg { width: 100%; height: auto; display: block; }
+.knob-art .tick { stroke: #3d3636; }
+.knob-art .tick.on { stroke: var(--glow); filter: drop-shadow(0 0 2px var(--glow)); }
+.knob-art .knob-dot { fill: #fff; filter: drop-shadow(0 0 3px #fff); }
+.rack .dial-label { font-family: var(--disp); font-style: italic; font-weight: 800; font-size: 17px; letter-spacing: 0; text-transform: none; color: #5f5656;
+  text-shadow: 0 1px 0 #ffffff12, 0 -1px 0 #000; margin-top: 0; }
+.rack .dial-num { font-size: 12px; color: #8e877e; font-weight: 600; }
+.rack .dial.off { opacity: .55; }
+.neon-plate { display: flex; justify-content: center; margin-top: 18px; }
+.neon-plate span { padding: 10px 34px; border-radius: 16px; background: linear-gradient(#0b0a0a, #151313); border: 1px solid #2c2626;
+  box-shadow: inset 0 2px 8px #000, 0 1px 0 #ffffff10; font: italic 800 26px/1 var(--disp); font-stretch: 100%; color: #ffd9cf;
+  text-shadow: 0 0 4px var(--glow), 0 0 12px var(--glow), 0 0 26px var(--glow); }
+/* pédales : modules du rack */
+.rack-fx { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.fx-unit { position: relative; border-radius: 18px; padding: 14px 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  background-color: #151414;
+  background-image: repeating-linear-gradient(90deg, #ffffff05 0 3px, transparent 3px 7px, #00000050 7px 9px, transparent 9px 20px), linear-gradient(#211e1e, #121111);
+  border: 1px solid #2e2a2a; box-shadow: inset 0 2px 0 #ffffff10, inset 0 -3px 8px #000, 0 8px 18px #0008; }
+.fx-unit.on { border-color: #4a2a22; }
+.fx-top { align-self: stretch; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; }
+.fx-top b { font: italic 800 18px/1.1 var(--disp); color: #b9b0a6; text-shadow: 0 1px 0 #000; }
+.fx-unit.on .fx-top b { color: #ffe3da; text-shadow: 0 0 10px var(--acc); }
+.fx-top small { grid-column: 2; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #6f6962; }
+.fx-led { grid-row: span 2; width: 10px; height: 10px; border-radius: 50%; background: #3a1a14; box-shadow: inset 0 1px 2px #000; }
+.fx-unit.on .fx-led { background: var(--acc); box-shadow: 0 0 10px var(--acc), 0 0 2px #fff inset; }
+.fx-ctrl { flex: 1; display: flex; align-items: center; }
+.fx-ctrl .dial-label { font-size: 14px; }
+.fx-switch { width: 70px; height: 70px; min-height: 0; padding: 0; border-radius: 50%; margin-top: auto; position: relative;
+  background: radial-gradient(circle at 40% 32%, #3c3c3e, #161617 60%, #0a0a0a); border: 2px solid #2e2e30;
+  box-shadow: 0 6px 12px #000a, inset 0 1px 0 #ffffff1a; color: #6f6962; font-size: 12px; letter-spacing: .12em; transition: transform .08s; }
+.fx-switch::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #59595c, #1e1e20 70%); box-shadow: inset 0 -2px 4px #000; }
+.fx-switch span { position: relative; }
+.fx-switch:active { transform: scale(.94) translateY(1px); }
+.fx-switch[aria-pressed=true] { background: radial-gradient(circle at 40% 32%, #3c3c3e, #161617 60%, #0a0a0a); color: #ffd9cf; border-color: var(--acc);
+  box-shadow: 0 0 0 2px #00000080, 0 0 18px var(--acc), 0 6px 12px #000a, inset 0 1px 0 #ffffff1a; }
+.rack .wh-pick button { background: #0b0b0b; border-color: #2c2c2e; color: #8e877e; }
+.rack .wh-pick button[aria-pressed=true] { color: var(--acc); border-color: var(--acc); background: #1c0f0b; box-shadow: 0 0 8px #ff5b3a55; }
+@media (max-width: 860px) {
+  .screen { grid-template-columns: 1fr 1fr; }
+  .wheel-card { grid-column: 1 / -1; order: -1; }
+}
+@media (max-width: 720px) {
+  .rack-knobs { grid-template-columns: repeat(4, 1fr); row-gap: 10px; }
+  .rack-unit { padding: 0 14px; }
+  .rack-ear { width: 14px; }
+  .rack-ear i { width: 8px; height: 8px; }
+  .rack .dial-label { font-size: 15px; }
+  .neon-plate span { font-size: 21px; padding: 8px 22px; }
+}
+@media (max-width: 520px) {
+  .screen { grid-template-columns: 1fr; }
+  .rack-fx { grid-template-columns: 1fr 1fr; }
+  .wheel { height: 190px; padding-block: 75px; }
+}
+
+/* ---------- Pédales compactes ---------- */
+.pedalboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding: 16px; border-radius: 18px;
+  background: repeating-linear-gradient(0deg, #0e0e0f 0 3px, #161617 3px 6px); border: 1px solid #2a2a2a; box-shadow: inset 0 3px 10px #000; }
+.cpedal { --enamel: #888; --enamel2: #555; --ink-p: #111; position: relative; display: flex; flex-direction: column; border-radius: 12px 12px 14px 14px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--enamel) 88%, #fff) 0%, var(--enamel) 35%, var(--enamel2) 100%);
+  box-shadow: inset 0 2px 0 #ffffff55, inset 0 -3px 0 #0005, 0 10px 18px #000c, 0 2px 0 #000; padding: 10px 10px 12px; min-height: 290px; }
+.c-comp { --enamel: #2a68d8; --enamel2: #1a4aa3; }
+.c-drive { --enamel: #f3c51b; --enamel2: #c99b07; }
+.c-whammy { --enamel: #d8262f; --enamel2: #9f1820; }
+.c-phaser { --enamel: #23a05a; --enamel2: #167641; }
+.c-chorus { --enamel: #73c8ec; --enamel2: #3e9cc6; }
+.c-delay { --enamel: #e4e6e8; --enamel2: #a9adb1; }
+.cp-body { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 12px; }
+.cp-jack { position: absolute; top: 36px; width: 9px; height: 22px; background: linear-gradient(90deg, #8d9196, #e6e8ea, #8d9196); border-radius: 3px; box-shadow: 0 1px 2px #000a; }
+.cp-jack.l { left: -15px; } .cp-jack.r { right: -15px; }
+.cp-led { position: absolute; top: -2px; left: 50%; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #6a1a14, #2a0705); box-shadow: inset 0 0 0 1.5px #0006, 0 1px 0 #fff4; }
+.cpedal.on .cp-led { background: radial-gradient(circle at 40% 35%, #ffd0c4, #ff2a12 55%, #a80d00); box-shadow: 0 0 10px #ff2a12, 0 0 22px #ff2a1288, inset 0 0 0 1px #0004; }
+.cp-knobs { display: flex; justify-content: center; gap: 6px; width: 100%; }
+.cp-knobs .dial { flex: 1 1 0; min-width: 0; }
+.cpedal .dial-face { width: min(54px, 100%) !important; height: auto !important; aspect-ratio: 1; }
+.cpedal .dial-face svg { width: 100%; height: auto; display: block; }
+.cpedal .dial-label { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; color: var(--ink-p); opacity: .85; margin-top: 0; }
+.cpedal .dial-num { font-size: 11px; color: var(--ink-p); opacity: .7; font-weight: 600; }
+.cp-name { width: 100%; margin-top: 6px; padding: 6px 8px; border-radius: 4px; border: 1.5px solid #0007; text-align: left; display: flex; flex-direction: column; line-height: 1.1; }
+.cp-name b { font: italic 800 17px/1.05 var(--disp); font-stretch: 100%; color: var(--ink-p); }
+.cp-name small { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-p); opacity: .7; margin-top: 2px; }
+/* grand pédalier en caoutchouc */
+.cp-pad { flex: 1; margin-top: 10px; min-height: 120px; padding: 8px; border-radius: 6px 6px 10px 10px; border: 0; cursor: pointer;
+  background: linear-gradient(var(--enamel2), color-mix(in srgb, var(--enamel2) 70%, #000)); box-shadow: inset 0 2px 3px #0006, inset 0 -1px 0 #fff3;
+  transition: transform .06s; display: flex; }
+.cp-pad[aria-pressed=true] { background: linear-gradient(var(--enamel2), color-mix(in srgb, var(--enamel2) 70%, #000)); color: inherit; border: 0; }
+.cp-rubber { flex: 1; border-radius: 4px 4px 8px 8px; background-color: #1b1b1b;
+  background-image: repeating-linear-gradient(0deg, #262626 0 2px, #121212 2px 5px), linear-gradient(#2a2a2a, #0e0e0e);
+  background-blend-mode: overlay; box-shadow: 0 4px 0 #000, 0 6px 8px #0009, inset 0 1px 0 #ffffff26; transition: transform .06s, box-shadow .06s; }
+.cp-pad:active .cp-rubber { transform: translateY(3px); box-shadow: 0 1px 0 #000, 0 2px 4px #0009, inset 0 1px 0 #ffffff1a; }
+.cp-pad:hover .cp-rubber { box-shadow: 0 4px 0 #000, 0 6px 8px #0009, inset 0 1px 0 #ffffff40; }
+.cp-pad:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+@media (max-width: 720px) {
+  .rack .dial-label { font-size: 12.5px; }
+}
+@media (max-width: 520px) {
+  .pedalboard { grid-template-columns: 1fr 1fr; padding: 12px; gap: 12px; }
+  .cpedal { min-height: 270px; }
+}
+.cp-rubber { background-blend-mode: normal;
+  background-image: linear-gradient(#ffffff14, transparent 30%), repeating-linear-gradient(0deg, #2c2c2c 0 3px, #101010 3px 7px); background-color: #161616; }
+.rack .cpedal .dial-label { font-family: inherit; font-style: normal; font-weight: 800; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-p); text-shadow: none; opacity: .85; }
+.cp-name b { overflow-wrap: anywhere; }
+@media (max-width: 520px) { .cp-name b { font-size: 14px; overflow-wrap: normal; } .cp-name small { font-size: 9.5px; letter-spacing: .08em; } }
