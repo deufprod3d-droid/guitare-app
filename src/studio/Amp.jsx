@@ -242,11 +242,11 @@ export default function Amp({ f, upd, setFx, guitar, connected, fr }) {
               </optgroup>
             </select>
           </label>
-          <IrPicker cab={f.amp.cab} setCab={ampSet('cab')} connected={connected} />
+          {f.amp.cab === 'ir' && <IrPicker cab={f.amp.cab} setCab={ampSet('cab')} connected={connected} />}
         </div>
-        {f.amp.cab === 'ir' && !E.hasIR() && connected && <p className="amp-note small">Charge un fichier IR pour l’entendre ; en attendant, une simulation simple reste active.</p>}
+        {f.amp.cab === 'ir' && !E.hasIR() && <p className="amp-note small">Clique sur « Charger une IR » pour choisir ton fichier .wav ; en attendant, une simulation simple reste active.</p>}
         {((f.amp.cab === 'auto' && m.ir) || IRS[cabKey(f.amp.cab)]) && (
-          <p className="amp-note small"><a href="https://darwinscat.com/audio-tools/guitar-cab-builder" target="_blank" rel="noreferrer">{IR_CREDIT}</a></p>
+          <p className="amp-note small">✓ Baffle chargé automatiquement · <a href="https://darwinscat.com/audio-tools/guitar-cab-builder" target="_blank" rel="noreferrer">{IR_CREDIT}</a></p>
         )}
       </div>
 
