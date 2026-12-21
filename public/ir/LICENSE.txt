@@ -15,6 +15,7 @@ name the licence, and say if you changed them. They come as they are, with no wa
 The licence in full: https://creativecommons.org/licenses/by/4.0/legalcode
 
 ---
-Fichiers repris sans modification depuis l'archive « Darwin's Cat guitar cabinet IRs v1.1 »
-(48 kHz), seulement renommés : https://darwinscat.com/audio-tools/guitar-cab-builder
+Les 69 IR de l'archive « Darwin's Cat guitar cabinet IRs v1.1 », version 48 kHz,
+reprises sans modification et sous leur nom d'origine, une série par dossier
+(top-12, rock, metal, blues, punk, typical) : https://darwinscat.com/audio-tools/guitar-cab-builder
 IR: Darwin's Cat, darwinscat.com — CC BY 4.0

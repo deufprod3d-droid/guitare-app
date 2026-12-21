@@ -3,7 +3,7 @@ import { useStored } from '../store.js';
 import { detectPitch } from '../audio.js';
 import { noteName } from '../music.js';
 import { PRESETS } from './presets.js';
-import { MODELS, CABS, IRS, IR_CREDIT } from './amps.js';
+import { MODELS, CABS, IRS, IR_SETS, IR_CREDIT, cabKey } from './amps.js';
 import * as E from './engine.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -228,11 +228,13 @@ export default function Amp({ f, upd, setFx, guitar, connected, fr }) {
         </div>
         <div className="amp-cab">
           <label className="field inline">Baffle
-            <select id="amp-cab" value={f.amp.cab} onChange={(e) => ampSet('cab')(e.target.value)}>
+            <select id="amp-cab" value={IRS[cabKey(f.amp.cab)] ? cabKey(f.amp.cab) : f.amp.cab} onChange={(e) => ampSet('cab')(e.target.value)}>
               <option value="auto">{m.ir ? 'D’origine : ' + IRS[m.ir].name : 'Aucun (acoustique)'}</option>
-              <optgroup label="Autres baffles">
-                {Object.entries(IRS).filter(([k]) => k !== m.ir).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}
-              </optgroup>
+              {IR_SETS.map((set) => (
+                <optgroup key={set} label={set}>
+                  {Object.values(IRS).filter((x) => x.set === set).map((x) => <option key={x.key} value={x.key}>{x.name} — {x.detail}</option>)}
+                </optgroup>
+              ))}
               <optgroup label="Autres choix">
                 {m.cab && <option value="sim">Simulation simple ({CABS[m.cab].name})</option>}
                 <option value="off">Sans baffle</option>
@@ -243,7 +245,7 @@ export default function Amp({ f, upd, setFx, guitar, connected, fr }) {
           <IrPicker cab={f.amp.cab} setCab={ampSet('cab')} connected={connected} />
         </div>
         {f.amp.cab === 'ir' && !E.hasIR() && connected && <p className="amp-note small">Charge un fichier IR pour l’entendre ; en attendant, une simulation simple reste active.</p>}
-        {((f.amp.cab === 'auto' && m.ir) || IRS[f.amp.cab]) && (
+        {((f.amp.cab === 'auto' && m.ir) || IRS[cabKey(f.amp.cab)]) && (
           <p className="amp-note small"><a href="https://darwinscat.com/audio-tools/guitar-cab-builder" target="_blank" rel="noreferrer">{IR_CREDIT}</a></p>
         )}
       </div>

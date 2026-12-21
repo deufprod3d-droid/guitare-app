@@ -27,8 +27,14 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,wav}'],
+        globPatterns: ['**/*.{js,css,html,svg,png}'],
         runtimeCaching: [
+          {
+            // baffles : gardés après leur premier usage, pour jouer hors connexion
+            urlPattern: ({ url }) => url.pathname.includes('/ir/') && url.pathname.endsWith('.wav'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'cab-irs', expiration: { maxEntries: 80 }, cacheableResponse: { statuses: [0, 200] } },
+          },
           {
             urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com',
             handler: 'StaleWhileRevalidate',

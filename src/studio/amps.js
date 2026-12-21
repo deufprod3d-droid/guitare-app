@@ -1,4 +1,5 @@
 import { STACKS, analog, digital, makeup } from './tonestack.js';
+import { IR_LIST } from './irlist.js';
 
 // Baffles : chaînes de filtres qui imitent la courbe des haut-parleurs (résonance grave,
 // bosse de présence, chute des aigus). type: hp | lp | pk (peaking)
@@ -11,21 +12,17 @@ export const CABS = {
 };
 
 // IR de baffles intégrées : Darwin's Cat, darwinscat.com (CC BY 4.0), fichiers dans public/ir.
-// gain : compensation mesurée pour qu'elles sonnent aussi fort que la simulation simple.
-export const IRS = {
-  '2x12-open-sm57': { name: '2x12 ouvert · SM57', gain: 8.73 },
-  '4x10-open': { name: '4x10 ouvert', gain: 7.08 },
-  '4x12-closed-ribbon': { name: '4x12 fermé · SM57 + ruban', gain: 8.52 },
-  '4x12-closed-421': { name: '4x12 fermé · SM57 + MD421', gain: 8.0 },
-  '2x12-open-ribbon': { name: '2x12 ouvert · SM57 + ruban', gain: 8.1 },
-  '4x12-metal': { name: '4x12 métal · MD421 + ruban', gain: 7.2 },
-  '1x12-open': { name: '1x12 ouvert (combo)', gain: 7.98 },
-  '2x12-closed': { name: '2x12 fermé', gain: 7.21 },
-  '4x12-half': { name: '4x12 semi-ouvert', gain: 8.67 },
-  '4x12-dark': { name: '4x12 sombre', gain: 8.23 },
-  '4x12-bright': { name: '4x12 brillant', gain: 7.61 },
-  '1x12-soul': { name: '1x12 soul (micro à ruban)', gain: 7.96 },
+export const IRS = Object.fromEntries(IR_LIST.map((x) => [x.key, x]));
+export const IR_SETS = [...new Set(IR_LIST.map((x) => x.set))];
+// anciens noms (version à 12 baffles) → nouveaux
+const ALIASES = {
+  '2x12-open-sm57': 'rock/rock-10-2x12-blaze', '4x10-open': 'blues/blues-06-4x10-juke',
+  '4x12-closed-ribbon': 'typical/4x12-closed', '4x12-closed-421': 'top-12/top12-02-4x12-ancestors-tale',
+  '2x12-open-ribbon': 'blues/blues-08-2x12-slide', '4x12-metal': 'metal/metal-01-4x12-forge',
+  '1x12-open': 'typical/1x12-open', '2x12-closed': 'typical/2x12-closed', '4x12-half': 'typical/4x12-half',
+  '4x12-dark': 'metal/metal-06-4x12-shadow', '4x12-bright': 'punk/punk-02-4x12-sneer', '1x12-soul': 'blues/blues-02-1x12-soul',
 };
+export const cabKey = (k) => ALIASES[k] ?? k;
 export const IR_CREDIT = 'IR : Darwin’s Cat, darwinscat.com (CC BY 4.0)';
 
 // Étages de préampli : g0 → g1 = gain au minimum et au maximum du bouton Gain,
@@ -34,32 +31,32 @@ export const MODELS = {
   blackface: {
     name: 'US Clean', insp: 'Fender Twin Reverb', era: 'années 60', look: 'bf',
     hp: 60, bright: 3, stages: [{ g0: 1.2, g1: 10, b: 0.05, lp: 10000 }],
-    stack: 'blackface', power: { g: 1.4, b: 0.02 }, ir: '2x12-open-sm57', cab: 'us212', level: 1,
+    stack: 'blackface', power: { g: 1.4, b: 0.02 }, ir: 'rock/rock-10-2x12-blaze', cab: 'us212', level: 1,
   },
   tweed: {
     name: 'Tweed 59', insp: 'Fender Bassman 5F6-A', era: '1959', look: 'tweed',
     hp: 70, bright: 0, stages: [{ g0: 2, g1: 22, b: 0.15, lp: 7000 }],
-    stack: 'bassman', power: { g: 2.4, b: 0.08 }, ir: '4x10-open', cab: 'tweed410', level: 1,
+    stack: 'bassman', power: { g: 2.4, b: 0.08 }, ir: 'blues/blues-06-4x10-juke', cab: 'tweed410', level: 1,
   },
   plexi: {
     name: 'Brit Plexi', insp: 'Marshall Super Lead 1959', era: '1969', look: 'plexi',
     hp: 80, bright: 4, stages: [{ g0: 2.5, g1: 26, b: 0.2, lp: 8000 }, { g0: 1.4, g1: 3, b: 0.1, lp: 6500, hp: 120 }],
-    stack: 'marshall', power: { g: 2.4, b: 0.05 }, ir: '4x12-closed-ribbon', cab: 'gb412', level: 1,
+    stack: 'marshall', power: { g: 2.4, b: 0.05 }, ir: 'typical/4x12-closed', cab: 'gb412', level: 1,
   },
   jcm: {
     name: 'Brit 800', insp: 'Marshall JCM800 2203', era: 'années 80', look: 'jcm',
     hp: 90, bright: 2, stages: [{ g0: 3, g1: 34, b: 0.2, lp: 7500 }, { g0: 2.2, g1: 5, b: 0.15, lp: 6500, hp: 180 }, { g0: 1.4, g1: 2.2, b: 0.1, lp: 6000 }],
-    stack: 'marshall', power: { g: 2, b: 0.05 }, ir: '4x12-closed-421', cab: 'v30412', level: 1,
+    stack: 'marshall', power: { g: 2, b: 0.05 }, ir: 'top-12/top12-02-4x12-ancestors-tale', cab: 'v30412', level: 1,
   },
   topboost: {
     name: 'Class A', insp: 'Vox AC30 Top Boost', era: 'années 60', look: 'vox',
     hp: 80, bright: 3, stages: [{ g0: 2, g1: 24, b: 0.15, lp: 9000 }],
-    stack: 'vox', power: { g: 3.4, b: 0.06 }, ir: '2x12-open-ribbon', cab: 'blue212', level: 1,
+    stack: 'vox', power: { g: 3.4, b: 0.06 }, ir: 'blues/blues-08-2x12-slide', cab: 'blue212', level: 1,
   },
   recto: {
     name: 'Recto Moderne', insp: 'Mesa/Boogie Dual Rectifier', era: 'années 90', look: 'recto',
     hp: 100, bright: 2, stages: [{ g0: 5, g1: 55, b: 0.2, lp: 9000 }, { g0: 2.6, g1: 5.5, b: 0.15, lp: 7000, hp: 250 }, { g0: 1.6, g1: 2.6, b: 0.1, lp: 6500, hp: 120 }],
-    stack: 'mesa', power: { g: 1.8, b: 0.04 }, ir: '4x12-metal', cab: 'v30412', level: 1,
+    stack: 'mesa', power: { g: 1.8, b: 0.04 }, ir: 'metal/metal-01-4x12-forge', cab: 'v30412', level: 1,
   },
   acoustic: {
     name: 'Acoustique', insp: 'préampli de guitare électro-acoustique', era: '', look: 'acoustic',
@@ -76,7 +73,7 @@ export const LEVELS = {
 // IR à charger pour un réglage donné (null si aucune)
 export function cabIRWanted(p) {
   const m = MODELS[p.model] ?? MODELS.plexi;
-  const want = p.cab === 'auto' ? m.ir : p.cab;
+  const want = p.cab === 'auto' ? m.ir : cabKey(p.cab);
   return want && IRS[want] ? want : null;
 }
 
@@ -229,7 +226,7 @@ export function createAmp(c) {
 
   // p.cab : 'auto' (IR du modèle) | 'sim' (filtres) | 'off' | 'ir' (IR de l'utilisateur) | clé de IRS
   function resolveCab(p, m) {
-    const want = p.cab === 'auto' ? m.ir : p.cab;
+    const want = p.cab === 'auto' ? m.ir : cabKey(p.cab);
     if (!m.cab && p.cab === 'auto') return { kind: 'off', id: 'off' };
     if (p.cab === 'off') return { kind: 'off', id: 'off' };
     if (p.cab === 'ir') {
