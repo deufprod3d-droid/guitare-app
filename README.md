@@ -34,7 +34,7 @@ Les données (progression, chansons, journal) restent dans le navigateur de chaq
 - **Accordeur** : notes de référence (clic sur les mécaniques) et accordeur au micro.
 - **Accords** : 20 accords avec diagramme et son.
 - **Rythme** : métronome, tap tempo et motifs de grattage (dont palm mute) joués sur un accord.
-- **Studio** : la guitare branchée sur une carte son (entrée instrument) passe dans un pédalier d'effets (noise gate, compresseur, saturation, ampli 3 bandes et baffle, chorus, delay, réverb) avec 8 préréglages ; batterie (9 styles), looper calé sur la batterie et enregistrement des prises à réécouter ou télécharger. Fonctionne dans Chrome, Edge ou Firefox, sur la version en ligne (pas dans un cadre).
+- **Studio** : la guitare branchée sur une carte son (entrée instrument) passe dans un ampli à l'écran (boutons ronds, 10 styles de son, 6 pédales dont whammy et phaser, accordeur sur l'entrée), avec une vue détaillée (noise gate, compresseur, whammy, saturation, ampli 3 bandes et baffle, phaser, chorus, delay, réverb) ; batterie (9 styles), looper calé sur la batterie et enregistrement des prises à réécouter ou télécharger. Fonctionne dans Chrome, Edge ou Firefox, sur la version en ligne (pas dans un cadre).
 - **Riffs** : tablatures qui défilent au tempo (riffs, power chords, médiator alterné, legato, boogie, pentatonique), vitesse réglable.
 - **Exercices** : enchaînements d'accords en rythme et défi 1 minute avec records.
 - **Oreille** : majeur ou mineur, reconnaître un accord, une corde à vide ou un intervalle ; les réponses ratées reviennent plus souvent, précision enregistrée.

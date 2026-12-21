@@ -4,6 +4,8 @@ export const BASE = {
   comp: { on: false, th: -28 },
   drive: { on: false, gain: 0.3, tone: 0.6 },
   amp: { low: 0, mid: 0, high: 0, cab: true },
+  whammy: { on: false, semi: -12, mix: 0.5 },
+  phaser: { on: false, rate: 0.3, mix: 0.6 },
   chorus: { on: false, rate: 0.3, mix: 0.5 },
   delay: { on: false, time: 0.36, fb: 0.3, mix: 0.25 },
   reverb: { on: true, mix: 0.2 },
@@ -16,6 +18,7 @@ const P = (id, name, desc, over) => {
   return { id, name, desc, fx: { ...fx, preset: id } };
 };
 
+// Les styles : un son complet prêt à jouer, en un geste.
 export const PRESETS = [
   P('clair', 'Clair', 'Son propre, un peu de réverb', { comp: { on: true }, amp: { low: 2, high: 2 }, reverb: { mix: 0.25 } }),
   P('funk', 'Funk', 'Clair, brillant et compressé', { comp: { on: true, th: -34 }, amp: { mid: -2, high: 5 }, reverb: { mix: 0.1 } }),
@@ -23,6 +26,8 @@ export const PRESETS = [
   P('rock', 'Rock', 'Saturé, idéal pour les power chords', { drive: { on: true, gain: 0.6, tone: 0.6 }, amp: { mid: 3, high: 1 }, gate: { th: -52 }, reverb: { mix: 0.12 } }),
   P('metal', 'Métal', 'Très saturé, médiums creusés', { drive: { on: true, gain: 0.95, tone: 0.65 }, amp: { low: 4, mid: -5, high: 4 }, gate: { th: -46 }, reverb: { mix: 0.08 } }),
   P('solo', 'Solo', 'Saturé avec delay, pour les bends', { drive: { on: true, gain: 0.7, tone: 0.55 }, amp: { mid: 4 }, delay: { on: true, time: 0.38, fb: 0.35, mix: 0.3 }, reverb: { mix: 0.25 } }),
+  P('grunge', 'Grunge', 'Gros son saturé, une octave en renfort', { drive: { on: true, gain: 0.8, tone: 0.45 }, whammy: { on: true, semi: -12, mix: 0.35 }, amp: { low: 3, mid: 1 }, gate: { th: -48 }, reverb: { mix: 0.1 } }),
+  P('psyche', 'Psyché', 'Crunch et phaser, années 70', { drive: { on: true, gain: 0.4, tone: 0.5 }, phaser: { on: true, rate: 0.25, mix: 0.6 }, amp: { mid: 2 }, reverb: { mix: 0.3 } }),
   P('ambiance', 'Ambiance', 'Clair, chorus, delay et grande réverb', { comp: { on: true }, chorus: { on: true }, delay: { on: true, time: 0.45, fb: 0.45, mix: 0.35 }, reverb: { mix: 0.45 } }),
   P('acoustique', 'Acoustique', 'Pour l’AEWC621 branchée : sans baffle', { comp: { on: true, th: -30 }, amp: { low: -2, mid: -1, high: 2, cab: false }, reverb: { mix: 0.25 } }),
 ];

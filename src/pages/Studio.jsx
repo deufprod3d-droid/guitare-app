@@ -4,6 +4,7 @@ import { useStored } from '../store.js';
 import { Tempo } from './Rhythm.jsx';
 import { PRESETS, STYLES, BASE } from '../studio/presets.js';
 import * as E from '../studio/engine.js';
+import Amp from '../studio/Amp.jsx';
 
 const pct = (v) => Math.round(v * 100) + ' %';
 const db = (v) => (v > 0 ? '+' : '') + v + ' dB';
@@ -179,7 +180,8 @@ function Pedal({ id, name, on, setOn, children }) {
   );
 }
 
-function FxBoard({ guitar, bpm }) {
+function FxBoard({ guitar, bpm, connected, fr }) {
+  const [view, setView] = useStored('studio-view', 'ampli');
   const acoustic = guitar.id !== 'electrique';
   const [fx, setFx] = useStored('studio-fx-' + guitar.id, PRESETS.find((p) => p.id === (acoustic ? 'acoustique' : 'crunch')).fx);
   const f = { ...structuredClone(BASE), ...fx };
@@ -192,12 +194,29 @@ function FxBoard({ guitar, bpm }) {
     return base;
   });
 
+  const head = (
+    <div className="row between">
+      <h3>{view === 'ampli' ? 'Ampli' : 'Effets'}</h3>
+      <div className="seg" role="group" aria-label="Affichage">
+        <button type="button" id="view-ampli" aria-pressed={view === 'ampli'} onClick={() => setView('ampli')}>Ampli</button>
+        <button type="button" id="view-detail" aria-pressed={view === 'detail'} onClick={() => setView('detail')}>Réglages détaillés</button>
+      </div>
+    </div>
+  );
+
+  if (view === 'ampli') {
+    return (
+      <div className="stage-box">
+        {head}
+        <Amp f={f} upd={upd} setFx={setFx} guitar={guitar} connected={connected} fr={fr} />
+        <p className="muted small">Glisse un bouton vers le haut ou le bas pour le tourner. Double-clic : retour au réglage de base.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="stage-box">
-      <div className="row between">
-        <h3>Effets</h3>
-        {f.preset === 'perso' && <span className="muted small">Réglage perso</span>}
-      </div>
+      {head}
       <div className="chips scroll" role="group" aria-label="Préréglages">
         {PRESETS.map((p) => (
           <button type="button" key={p.id} id={'preset-' + p.id} aria-pressed={f.preset === p.id} title={p.desc} onClick={() => setFx(structuredClone(p.fx))}>{p.name}</button>
@@ -213,6 +232,10 @@ function FxBoard({ guitar, bpm }) {
           <Knob id="fx-comp-th" label="Intensité" value={-f.comp.th} min={10} max={50} step={1} fmt={(v) => v} onChange={(v) => upd('comp', 'th')(-v)} />
           <p className="muted small">Égalise le volume des notes.</p>
         </Pedal>
+        <Pedal id="whammy" name="Whammy" on={f.whammy.on} setOn={upd('whammy', 'on')}>
+          <Knob id="fx-wh-semi" label="Transposition" value={f.whammy.semi} min={-12} max={12} step={1} fmt={(v) => (v > 0 ? '+' : '') + v + ' demi-tons'} onChange={upd('whammy', 'semi')} />
+          <Knob id="fx-wh-mix" label="Dosage" value={f.whammy.mix} min={0} max={1} step={0.01} fmt={pct} onChange={upd('whammy', 'mix')} />
+        </Pedal>
         <Pedal id="drive" name="Saturation" on={f.drive.on} setOn={upd('drive', 'on')}>
           <Knob id="fx-drive-gain" label="Gain" value={f.drive.gain} min={0} max={1} step={0.01} fmt={pct} onChange={upd('drive', 'gain')} />
           <Knob id="fx-drive-tone" label="Tonalité" value={f.drive.tone} min={0} max={1} step={0.01} fmt={pct} onChange={upd('drive', 'tone')} />
@@ -222,6 +245,10 @@ function FxBoard({ guitar, bpm }) {
           <Knob id="fx-mid" label="Médiums" value={f.amp.mid} min={-12} max={12} step={1} fmt={db} onChange={upd('amp', 'mid')} />
           <Knob id="fx-high" label="Aigus" value={f.amp.high} min={-12} max={12} step={1} fmt={db} onChange={upd('amp', 'high')} />
           <label className="toggle"><input type="checkbox" id="fx-cab" checked={f.amp.cab} onChange={(e) => upd('amp', 'cab')(e.target.checked)} /> Baffle de guitare</label>
+        </Pedal>
+ <Pedal id="phaser" name="Phaser" on={f.phaser.on} setOn={upd('phaser', 'on')}>
+          <Knob id="fx-ph-rate" label="Vitesse" value={f.phaser.rate} min={0} max={1} step={0.01} fmt={pct} onChange={upd('phaser', 'rate')} />
+          <Knob id="fx-ph-mix" label="Dosage" value={f.phaser.mix} min={0} max={1} step={0.01} fmt={pct} onChange={upd('phaser', 'mix')} />
         </Pedal>
         <Pedal id="chorus" name="Chorus" on={f.chorus.on} setOn={upd('chorus', 'on')}>
           <Knob id="fx-chorus-rate" label="Vitesse" value={f.chorus.rate} min={0} max={1} step={0.01} fmt={pct} onChange={upd('chorus', 'rate')} />
@@ -518,7 +545,7 @@ function DrumLooper({ conn, bpm, setBpm }) {
   );
 }
 
-export default function Studio({ guitar }) {
+export default function Studio({ guitar, fr }) {
   const [conn, setConn] = useState(() => (E.getStatus().connected ? E.getStatus().info : null));
   const [bpm, setBpm] = useStored('studio-bpm', 100);
   useEffect(() => E.onStatus((s) => { if (!s.connected) setConn(null); }), []);
@@ -530,7 +557,7 @@ export default function Studio({ guitar }) {
         <p className="muted">Ta guitare branchée sur la carte son, avec des effets, une batterie, un looper et l’enregistrement. Mets un casque.</p>
       </div>
       <InputPanel conn={conn} setConn={setConn} />
-      <FxBoard guitar={guitar} bpm={bpm} />
+      <FxBoard guitar={guitar} bpm={bpm} connected={!!conn} fr={fr} />
       <DrumLooper conn={conn} bpm={bpm} setBpm={setBpm} />
     </section>
   );

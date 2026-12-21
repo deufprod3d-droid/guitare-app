@@ -95,6 +95,9 @@ async function build() {
   const meter = c.createAnalyser();
   meter.fftSize = 1024;
   trim.connect(meter);
+  const tunerAn = c.createAnalyser();
+  tunerAn.fftSize = 4096;
+  trim.connect(tunerAn);
   const meterL = c.createAnalyser();
   const meterR = c.createAnalyser();
   meterL.fftSize = 1024;
@@ -122,6 +125,35 @@ async function build() {
     const post = c2.createGain();
     pre.connect(hp).connect(sh).connect(tone).connect(post);
     return { first: pre, last: post, pre, sh, tone, post };
+  });
+
+  // Whammy : son direct + son transposé, dosés
+  const wIn = c.createGain();
+  const wOut = c.createGain();
+  const wDry = c.createGain();
+  const wWet = c.createGain(); wWet.gain.value = 0;
+  const pitch = worklets
+    ? new AudioWorkletNode(c, 'pitch-proc', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] })
+    : null;
+  wIn.connect(wDry).connect(wOut);
+  if (pitch) wIn.connect(pitch).connect(wWet).connect(wOut);
+  const whammy = { input: wIn, output: wOut, dry: wDry, wet: wWet, node: pitch };
+
+  // Phaser : 6 filtres passe-tout balayés par un LFO
+  const phaser = send(c, (c2) => {
+    const lfo = c2.createOscillator(); lfo.frequency.value = 0.4;
+    const depth = c2.createGain(); depth.gain.value = 700;
+    lfo.connect(depth);
+    const aps = Array.from({ length: 6 }, () => {
+      const f = c2.createBiquadFilter(); f.type = 'allpass'; f.frequency.value = 900; f.Q.value = 0.5;
+      depth.connect(f.frequency);
+      return f;
+    });
+    for (let i = 0; i < aps.length - 1; i++) aps[i].connect(aps[i + 1]);
+    const fb = c2.createGain(); fb.gain.value = 0.35;
+    aps[5].connect(fb).connect(aps[0]);
+    lfo.start();
+    return { first: aps[0], last: aps[5], lfo };
   });
 
   const low = c.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 120;
@@ -164,10 +196,12 @@ async function build() {
   const monitor = c.createGain();
 
   trim.connect(gate).connect(comp.input);
-  comp.output.connect(drive.input);
+  comp.output.connect(whammy.input);
+  whammy.output.connect(drive.input);
   drive.output.connect(low);
   high.connect(cab.input);
-  cab.output.connect(chorus.input);
+  cab.output.connect(phaser.input);
+  phaser.output.connect(chorus.input);
   chorus.output.connect(delay.input);
   delay.output.connect(reverb.input);
   reverb.output.connect(vol).connect(monitor).connect(master);
@@ -183,7 +217,7 @@ async function build() {
   const nd = noise.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
 
-  S = { c, worklets, master, tap, split, chL, chR, trim, meter, meterL, meterR, gate, comp, drive, low, mid, high, cab, chorus, delay, reverb, vol, monitor, recNode, drums, loops, noise, stream: null, src: null, layers: [], jobs: new Map() };
+  S = { c, worklets, master, tap, split, chL, chR, trim, meter, tunerAn, meterL, meterR, gate, whammy, phaser, comp, drive, low, mid, high, cab, chorus, delay, reverb, vol, monitor, recNode, drums, loops, noise, stream: null, src: null, layers: [], jobs: new Map() };
   if (recNode) {
     recNode.port.onmessage = (e) => {
       const cb = S.jobs.get(e.data.id);
@@ -265,6 +299,15 @@ export function readLevels() {
   return { main: peakOf(S.meter), l: peakOf(S.meterL), r: peakOf(S.meterR) };
 }
 
+// Accordeur sur l'entrée de la carte son
+const tunerBuf = new Float32Array(4096);
+export function readTunerInput() {
+  if (!S || !S.src) return null;
+  S.tunerAn.getFloatTimeDomainData(tunerBuf);
+  return { buf: tunerBuf, sr: S.c.sampleRate };
+}
+export const hasWhammy = () => !!S?.whammy.node;
+
 export function latencyMs() {
   const c = ac();
   return Math.round(((c.baseLatency || 0) + (c.outputLatency || 0)) * 1000);
@@ -282,6 +325,14 @@ export function applyFx(fx) {
   if (fx.drive.gain !== lastCurve) { S.drive.sh.curve = driveCurve(fx.drive.gain); lastCurve = fx.drive.gain; }
   smooth(S.drive.tone.frequency, 1500 + fx.drive.tone * 7000, c);
   smooth(S.drive.post.gain, 0.32 * (1 - fx.drive.gain * 0.4), c);
+  const wh = fx.whammy ?? { on: false };
+  const whOn = wh.on && !!S.whammy.node;
+  S.whammy.node?.port.postMessage({ semi: wh.semi ?? -12 });
+  smooth(S.whammy.dry.gain, whOn ? 1 - (wh.mix ?? 0.5) : 1, c);
+  smooth(S.whammy.wet.gain, whOn ? (wh.mix ?? 0.5) * 1.1 : 0, c);
+  const ph = fx.phaser ?? { on: false };
+  S.phaser.mix(ph.on ? ph.mix : 0);
+  smooth(S.phaser.lfo.frequency, 0.1 + (ph.rate ?? 0.3) * 3, c);
   smooth(S.low.gain, fx.amp.low, c);
   smooth(S.mid.gain, fx.amp.mid, c);
   smooth(S.high.gain, fx.amp.high, c);

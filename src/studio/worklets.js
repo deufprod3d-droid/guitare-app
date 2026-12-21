@@ -55,4 +55,45 @@ class Rec extends AudioWorkletProcessor {
   }
 }
 registerProcessor('rec-proc', Rec);
+
+// Whammy : changement de hauteur par deux têtes de lecture qui glissent dans un tampon
+// (fenêtres en sinus croisées). semi = demi-tons, -12 = une octave plus bas.
+class Pitch extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.N = 1 << 15;
+    this.buf = new Float32Array(this.N);
+    this.w = 0;
+    this.ph = 0;
+    this.ratio = 0.5;
+    this.win = Math.round(sampleRate * 0.05);
+    this.port.onmessage = (e) => { if ('semi' in e.data) this.ratio = Math.pow(2, e.data.semi / 12); };
+  }
+  read(d) {
+    const N = this.N;
+    let pos = this.w - d;
+    while (pos < 0) pos += N;
+    const i = Math.floor(pos);
+    const f = pos - i;
+    return this.buf[i % N] * (1 - f) + this.buf[(i + 1) % N] * f;
+  }
+  process(inputs, outputs) {
+    const inp = inputs[0][0], out = outputs[0][0];
+    if (!out) return true;
+    const W = this.win, step = (1 - this.ratio) / W;
+    for (let i = 0; i < out.length; i++) {
+      this.buf[this.w] = inp ? inp[i] : 0;
+      let p1 = this.ph, p2 = p1 + 0.5;
+      if (p2 >= 1) p2 -= 1;
+      const y = this.read(p1 * W + 2) * Math.sin(Math.PI * p1) + this.read(p2 * W + 2) * Math.sin(Math.PI * p2);
+      out[i] = y;
+      this.ph += step;
+      if (this.ph >= 1) this.ph -= 1;
+      if (this.ph < 0) this.ph += 1;
+      this.w = (this.w + 1) % this.N;
+    }
+    return true;
+  }
+}
+registerProcessor('pitch-proc', Pitch);
 `;
