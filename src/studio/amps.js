@@ -10,38 +10,56 @@ export const CABS = {
   blue212: { name: '2x12 Alnico Blue', chain: [['hp', 90, 0.8], ['pk', 300, 1, -2], ['pk', 1800, 1, 3], ['pk', 3500, 2, 4], ['lp', 6000, 1], ['lp', 7500, 0.7]] },
 };
 
+// IR de baffles intégrées : Darwin's Cat, darwinscat.com (CC BY 4.0), fichiers dans public/ir.
+// gain : compensation mesurée pour qu'elles sonnent aussi fort que la simulation simple.
+export const IRS = {
+  '2x12-open-sm57': { name: '2x12 ouvert · SM57', gain: 8.73 },
+  '4x10-open': { name: '4x10 ouvert', gain: 7.08 },
+  '4x12-closed-ribbon': { name: '4x12 fermé · SM57 + ruban', gain: 8.52 },
+  '4x12-closed-421': { name: '4x12 fermé · SM57 + MD421', gain: 8.0 },
+  '2x12-open-ribbon': { name: '2x12 ouvert · SM57 + ruban', gain: 8.1 },
+  '4x12-metal': { name: '4x12 métal · MD421 + ruban', gain: 7.2 },
+  '1x12-open': { name: '1x12 ouvert (combo)', gain: 7.98 },
+  '2x12-closed': { name: '2x12 fermé', gain: 7.21 },
+  '4x12-half': { name: '4x12 semi-ouvert', gain: 8.67 },
+  '4x12-dark': { name: '4x12 sombre', gain: 8.23 },
+  '4x12-bright': { name: '4x12 brillant', gain: 7.61 },
+  '1x12-soul': { name: '1x12 soul (micro à ruban)', gain: 7.96 },
+};
+export const IR_CREDIT = 'IR : Darwin’s Cat, darwinscat.com (CC BY 4.0)';
+
 // Étages de préampli : g0 → g1 = gain au minimum et au maximum du bouton Gain,
 // b = asymétrie de la lampe, hp/lp = filtres de liaison entre étages.
 export const MODELS = {
   blackface: {
     name: 'US Clean', insp: 'Fender Twin Reverb', era: 'années 60', look: 'bf',
     hp: 60, bright: 3, stages: [{ g0: 1.2, g1: 10, b: 0.05, lp: 10000 }],
-    stack: 'blackface', power: { g: 1.4, b: 0.02 }, cab: 'us212', level: 1,
+    stack: 'blackface', power: { g: 1.4, b: 0.02 }, ir: '2x12-open-sm57', cab: 'us212', level: 1,
   },
   tweed: {
     name: 'Tweed 59', insp: 'Fender Bassman 5F6-A', era: '1959', look: 'tweed',
     hp: 70, bright: 0, stages: [{ g0: 2, g1: 22, b: 0.15, lp: 7000 }],
-    stack: 'bassman', power: { g: 2.4, b: 0.08 }, cab: 'tweed410', level: 1,
+    stack: 'bassman', power: { g: 2.4, b: 0.08 }, ir: '4x10-open', cab: 'tweed410', level: 1,
   },
   plexi: {
     name: 'Brit Plexi', insp: 'Marshall Super Lead 1959', era: '1969', look: 'plexi',
     hp: 80, bright: 4, stages: [{ g0: 2.5, g1: 26, b: 0.2, lp: 8000 }, { g0: 1.4, g1: 3, b: 0.1, lp: 6500, hp: 120 }],
-    stack: 'marshall', power: { g: 2.4, b: 0.05 }, cab: 'gb412', level: 1,
+    stack: 'marshall', power: { g: 2.4, b: 0.05 }, ir: '4x12-closed-ribbon', cab: 'gb412', level: 1,
   },
   jcm: {
     name: 'Brit 800', insp: 'Marshall JCM800 2203', era: 'années 80', look: 'jcm',
     hp: 90, bright: 2, stages: [{ g0: 3, g1: 34, b: 0.2, lp: 7500 }, { g0: 2.2, g1: 5, b: 0.15, lp: 6500, hp: 180 }, { g0: 1.4, g1: 2.2, b: 0.1, lp: 6000 }],
-    stack: 'marshall', power: { g: 2, b: 0.05 }, cab: 'v30412', level: 1,
+    stack: 'marshall', power: { g: 2, b: 0.05 }, ir: '4x12-closed-421', cab: 'v30412', level: 1,
   },
   topboost: {
     name: 'Class A', insp: 'Vox AC30 Top Boost', era: 'années 60', look: 'vox',
     hp: 80, bright: 3, stages: [{ g0: 2, g1: 24, b: 0.15, lp: 9000 }],
-    stack: 'vox', power: { g: 3.4, b: 0.06 }, cab: 'blue212', level: 1,
+    stack: 'vox', power: { g: 3.4, b: 0.06 }, ir: '2x12-open-ribbon', cab: 'blue212', level: 1,
   },
   recto: {
     name: 'Recto Moderne', insp: 'Mesa/Boogie Dual Rectifier', era: 'années 90', look: 'recto',
     hp: 100, bright: 2, stages: [{ g0: 5, g1: 55, b: 0.2, lp: 9000 }, { g0: 2.6, g1: 5.5, b: 0.15, lp: 7000, hp: 250 }, { g0: 1.6, g1: 2.6, b: 0.1, lp: 6500, hp: 120 }],
-    stack: 'mesa', power: { g: 1.8, b: 0.04 }, cab: 'v30412', level: 1,
+    stack: 'mesa', power: { g: 1.8, b: 0.04 }, ir: '4x12-metal', cab: 'v30412', level: 1,
   },
   acoustic: {
     name: 'Acoustique', insp: 'préampli de guitare électro-acoustique', era: '', look: 'acoustic',
@@ -55,6 +73,13 @@ export const LEVELS = {
   blackface: [1.087, 2.9], tweed: [0.544, 3.42], plexi: [0.254, 3.15], jcm: [0.177, 2.45],
   topboost: [0.328, 2.67], recto: [0.137, 1.67], acoustic: [9.09, 1],
 };
+// IR à charger pour un réglage donné (null si aucune)
+export function cabIRWanted(p) {
+  const m = MODELS[p.model] ?? MODELS.plexi;
+  const want = p.cab === 'auto' ? m.ir : p.cab;
+  return want && IRS[want] ? want : null;
+}
+
 const levelFor = (id, gain) => {
   const [l, r] = LEVELS[id] ?? [0.3, 1];
   return l * r ** (-0.5 * (gain - 0.5) / 0.6);
@@ -94,6 +119,8 @@ export function createAmp(c) {
   const output = c.createGain();
   let cur = null;
   let irBuffer = null;
+  let userGain = 1;
+  const cabBuffers = new Map();
 
   function chainLinks(nodes) {
     for (let i = 0; i < nodes.length - 1; i++) nodes[i].connect(nodes[i + 1]);
@@ -142,16 +169,18 @@ export function createAmp(c) {
     ch.lvl = c.createGain();
     tail.push(ch.lvl);
     // baffle
-    const cabMode = p.cab === 'off' || !m.cab && p.cab !== 'ir' ? 'off' : p.cab === 'ir' && irBuffer ? 'ir' : 'auto';
-    if (cabMode === 'ir') {
+    const cab = resolveCab(p, m);
+    if (cab.kind === 'ir') {
       const cv = c.createConvolver();
-      cv.buffer = irBuffer;
-      tail.push(cv);
-    } else if (cabMode === 'auto') {
+      cv.buffer = cab.buffer;
+      const g = c.createGain();
+      g.gain.value = cab.gain;
+      tail.push(cv, g);
+    } else if (cab.kind === 'sim') {
       CABS[m.cab].chain.forEach(([t, f, q, g]) => tail.push(biquad(c, t, f, q, g ?? 0)));
     }
     tail.push(ch.out);
-    ch.key = p.model + '|' + cabMode + '|' + (cabMode === 'ir' ? irBuffer?.length : '');
+    ch.key = p.model + '|' + cab.id;
 
     chainLinks(nodes);
     if (m.stack) {
@@ -198,10 +227,22 @@ export function createAmp(c) {
     ramp(ch.lvl.gain, levelFor(p.model, m.stages.length ? p.gain : 0.5), c);
   }
 
+  // p.cab : 'auto' (IR du modèle) | 'sim' (filtres) | 'off' | 'ir' (IR de l'utilisateur) | clé de IRS
+  function resolveCab(p, m) {
+    const want = p.cab === 'auto' ? m.ir : p.cab;
+    if (!m.cab && p.cab === 'auto') return { kind: 'off', id: 'off' };
+    if (p.cab === 'off') return { kind: 'off', id: 'off' };
+    if (p.cab === 'ir') {
+      if (irBuffer) return { kind: 'ir', id: 'user' + irBuffer.length, buffer: irBuffer, gain: userGain };
+    } else if (want && IRS[want] && cabBuffers.has(want)) {
+      return { kind: 'ir', id: want, buffer: cabBuffers.get(want), gain: IRS[want].gain };
+    }
+    return m.cab ? { kind: 'sim', id: 'sim' } : { kind: 'off', id: 'off' };
+  }
+
   function set(p) {
     const m = MODELS[p.model] ?? MODELS.plexi;
-    const cabMode = p.cab === 'off' || !m.cab && p.cab !== 'ir' ? 'off' : p.cab === 'ir' && irBuffer ? 'ir' : 'auto';
-    const key = p.model + '|' + cabMode + '|' + (cabMode === 'ir' ? irBuffer?.length : '');
+    const key = p.model + '|' + resolveCab(p, m).id;
     if (!cur || cur.key !== key) {
       const old = cur;
       cur = build(p);
@@ -218,7 +259,9 @@ export function createAmp(c) {
 
   return {
     input, output, set,
-    setIR(buf) { irBuffer = buf; },
+    setIR(buf, gain = 1) { irBuffer = buf; userGain = gain; },
     hasIR: () => !!irBuffer,
+    setCabIR(key, buf) { cabBuffers.set(key, buf); },
+    hasCabIR: (key) => cabBuffers.has(key),
   };
 }

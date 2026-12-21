@@ -1,6 +1,6 @@
 import { ac } from '../audio.js';
 import { WORKLET_CODE } from './worklets.js';
-import { createAmp } from './amps.js';
+import { createAmp, cabIRWanted } from './amps.js';
 
 // ---------- Graphe du studio ----------
 // guitare → canal → gain d'entrée → gate → compresseur → saturation → ampli (EQ) → baffle
@@ -299,11 +299,24 @@ export function readTunerInput() {
   S.tunerAn.getFloatTimeDomainData(tunerBuf);
   return { buf: tunerBuf, sr: S.c.sampleRate };
 }
+// IR de baffle intégrée : chargée à la demande, puis l'ampli se reconstruit avec
+const cabLoading = new Map();
+function loadCabIR(key) {
+  if (cabLoading.has(key)) return cabLoading.get(key);
+  const pr = fetch(new URL('ir/' + key + '.wav', document.baseURI))
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then((ab) => S.c.decodeAudioData(ab))
+    .then((buf) => { S.amp.setCabIR(key, buf); if (lastFx) applyFx(lastFx); })
+    .catch(() => { cabLoading.delete(key); });
+  cabLoading.set(key, pr);
+  return pr;
+}
+
 // IR de baffle chargée par l'utilisateur (fichier .wav)
 export async function loadIR(arrayBuffer) {
   const s = await ensure();
   const buf = await s.c.decodeAudioData(arrayBuffer.slice(0));
-  s.amp.setIR(buf);
+  s.amp.setIR(buf, 8); // le convolueur normalise : on remonte au niveau des IR intégrées
   if (lastFx) applyFx(lastFx);
   return { seconds: buf.duration, channels: buf.numberOfChannels };
 }
@@ -339,6 +352,8 @@ export function applyFx(fx) {
   S.phaser.mix(ph.on ? ph.mix : 0);
   smooth(S.phaser.lfo.frequency, 0.1 + (ph.rate ?? 0.3) * 3, c);
   S.amp.set(fx.amp);
+  const want = cabIRWanted(fx.amp);
+  if (want && !S.amp.hasCabIR(want)) loadCabIR(want);
   S.chorus.mix(fx.chorus.on ? fx.chorus.mix : 0);
   smooth(S.chorus.lfo.frequency, 0.2 + fx.chorus.rate * 3, c);
   smooth(S.delay.d.delayTime, fx.delay.time, c);
