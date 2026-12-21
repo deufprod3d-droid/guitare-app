@@ -10,6 +10,9 @@ import Fretboard from './pages/Fretboard.jsx';
 import Songs from './pages/Songs.jsx';
 import Ear from './pages/Ear.jsx';
 import Install from './Install.jsx';
+import Riffs from './pages/Riffs.jsx';
+import { GUITARS } from './music.js';
+import { setVoice } from './audio.js';
 
 const TABS = [
   ['parcours', 'Parcours', Path],
@@ -17,6 +20,7 @@ const TABS = [
   ['accordeur', 'Accordeur', Tuner],
   ['accords', 'Accords', Chords],
   ['rythme', 'Rythme', Rhythm],
+  ['riffs', 'Riffs', Riffs],
   ['exercices', 'Exercices', Trainer],
   ['oreille', 'Oreille', Ear],
   ['chansons', 'Chansons', Songs],
@@ -31,7 +35,13 @@ function currentTab() {
 export default function App() {
   const [tab, setTab] = useState(currentTab);
   const [fr, setFr] = useStored('notation-fr', false);
+  const [guitarId, setGuitarId] = useStored('guitar', 'acoustique');
+  const [elecTone, setElecTone] = useStored('elec-tone', 'drive');
+  const guitar = GUITARS[guitarId] ?? GUITARS.acoustique;
+  const elec = guitar.id === 'electrique';
   const [timer] = useStored('practice-timer', TIMER0);
+
+  useEffect(() => { setVoice(elec ? elecTone : 'acoustic'); }, [elec, elecTone]);
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -55,7 +65,20 @@ export default function App() {
         <div className="wrap head">
           <div>
             <h1>Apprendre la guitare</h1>
-            <p className="sub">Ibanez AEWC621 · accordage standard Mi La Ré Sol Si Mi</p>
+            <p className="sub">{guitar.model} · accordage standard Mi La Ré Sol Si Mi</p>
+            <div className="guitar-pick">
+              <div className="seg" role="group" aria-label="Guitare">
+                {Object.values(GUITARS).map((g) => (
+                  <button type="button" key={g.id} id={'guitar-' + g.id} aria-pressed={g.id === guitar.id} onClick={() => setGuitarId(g.id)}>{g.label}</button>
+                ))}
+              </div>
+              {elec && (
+                <div className="seg" role="group" aria-label="Son de l’ampli">
+                  <button type="button" id="tone-clean" aria-pressed={elecTone === 'clean'} onClick={() => setElecTone('clean')}>Son clair</button>
+                  <button type="button" id="tone-drive" aria-pressed={elecTone === 'drive'} onClick={() => setElecTone('drive')}>Saturé</button>
+                </div>
+              )}
+            </div>
           </div>
           <div className="head-right">
           <Install />
@@ -78,7 +101,7 @@ export default function App() {
       </header>
       <main className="band">
         <div className="wrap">
-          <Page key={tab} fr={fr} />
+          <Page key={tab + guitar.id} fr={fr} guitar={guitar} />
         </div>
       </main>
       <footer className="band foot">

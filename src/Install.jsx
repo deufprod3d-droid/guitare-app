@@ -36,7 +36,7 @@ export default function Install() {
   return (
     <div className="install-help">
       <button type="button" id="install-help" className="ghost" aria-expanded={help} onClick={() => setHelp((h) => !h)}>
-        Installer sur mon téléphone
+        Installer l’app
       </button>
       {help && (
         <div className="install-pop" role="dialog" aria-label="Installer l’app">

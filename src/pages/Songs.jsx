@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { STAGES, chordNotes } from '../music.js';
+import { STAGES, STAGES_ELEC, chordNotes } from '../music.js';
 import { click, strum, useMetronome } from '../audio.js';
 import { useStored } from '../store.js';
 import { SAMPLE_SONGS, chordLabel, libChord, parseSong } from '../songs.js';
@@ -56,7 +56,7 @@ export default function Songs({ fr }) {
   const tr = song?.tr ?? 0;
 
   const known = useMemo(() => new Set(
-    STAGES.flatMap((s) => s.lessons).filter((l) => done[l.id]).flatMap((l) => l.chords ?? []),
+    [...STAGES, ...STAGES_ELEC].flatMap((s) => s.lessons).filter((l) => done[l.id]).flatMap((l) => l.chords ?? []),
   ), [done]);
 
   const update = (patch) => setSongs((ss) => ss.map((s) => (s.id === song.id ? { ...s, ...patch } : s)));

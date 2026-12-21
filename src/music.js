@@ -1,6 +1,11 @@
 export const NOTES_EN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 export const NOTES_FR = ['Do', 'Do#', 'Ré', 'Ré#', 'Mi', 'Fa', 'Fa#', 'Sol', 'Sol#', 'La', 'La#', 'Si'];
 
+export const GUITARS = {
+  acoustique: { id: 'acoustique', label: 'Acoustique', model: 'Ibanez AEWC621', headstock: '3+3' },
+  electrique: { id: 'electrique', label: 'Électrique', model: 'Ibanez Gio GRGR330EX', headstock: '6' },
+};
+
 export const noteName = (midi, fr) => (fr ? NOTES_FR : NOTES_EN)[((Math.round(midi) % 12) + 12) % 12];
 export const freqOf = (midi) => 440 * 2 ** ((midi - 69) / 12);
 export const midiOf = (f) => 69 + 12 * Math.log2(f / 440);
@@ -63,18 +68,35 @@ export const CHORDS = [
   { id: 'Bm', name: 'Bm', fr: 'Si mineur', cat: 'Barrés', frets: [-1, 2, 4, 4, 3, 2], fingers: [0, 1, 3, 4, 2, 1],
     barre: { fret: 2, from: 1, to: 5 },
     tip: 'Barré en case 2 à partir de la corde de La.' },
+  { id: 'E5', name: 'E5', fr: 'Mi 5 (power chord)', cat: 'Power chords', frets: [0, 2, 2, -1, -1, -1], fingers: [0, 1, 2, 0, 0, 0],
+    tip: 'Le power chord le plus joué du rock. Trois cordes graves seulement.' },
+  { id: 'A5', name: 'A5', fr: 'La 5 (power chord)', cat: 'Power chords', frets: [-1, 0, 2, 2, -1, -1], fingers: [0, 0, 1, 2, 0, 0],
+    tip: 'Même forme que E5, une corde plus aiguë. Étouffe le Mi grave.' },
+  { id: 'D5', name: 'D5', fr: 'Ré 5 (power chord)', cat: 'Power chords', frets: [-1, -1, 0, 2, 3, -1], fingers: [0, 0, 0, 1, 2, 0],
+    tip: 'Corde de Ré à vide, puis deux doigts. Les cordes aiguës restent muettes.' },
+  { id: 'G5', name: 'G5', fr: 'Sol 5 (power chord)', cat: 'Power chords', frets: [3, 5, 5, -1, -1, -1], fingers: [1, 3, 4, 0, 0, 0],
+    tip: 'La forme mobile : index sur la note grave, annulaire et auriculaire deux cases plus loin.' },
+  { id: 'C5', name: 'C5', fr: 'Do 5 (power chord)', cat: 'Power chords', frets: [-1, 3, 5, 5, -1, -1], fingers: [0, 1, 3, 4, 0, 0],
+    tip: 'La forme de G5, une corde plus aiguë : la note grave est sur la corde de La.' },
+  { id: 'F5', name: 'F5', fr: 'Fa 5 (power chord)', cat: 'Power chords', frets: [1, 3, 3, -1, -1, -1], fingers: [1, 3, 4, 0, 0, 0],
+    tip: 'Forme mobile en case 1. Bien plus facile que le Fa barré.' },
+  { id: 'B5', name: 'B5', fr: 'Si 5 (power chord)', cat: 'Power chords', frets: [-1, 2, 4, 4, -1, -1], fingers: [0, 1, 3, 4, 0, 0],
+    tip: 'Forme mobile sur la corde de La, case 2.' },
 ];
 export const CHORD = Object.fromEntries(CHORDS.map((c) => [c.id, c]));
-export const CATS = ['Tous', 'Majeurs', 'Mineurs', 'Septièmes', 'Couleurs', 'Barrés'];
+export const CATS = ['Tous', 'Majeurs', 'Mineurs', 'Septièmes', 'Couleurs', 'Barrés', 'Power chords'];
 export const chordNotes = (c) => c.frets.map((f, i) => (f < 0 ? null : TUNING[i] + f)).filter((m) => m != null);
 
 // Rythmes en croches : 8 cases (1 et 2 et 3 et 4 et)
+// D = bas, U = haut, M = bas étouffé (palm mute), _ = rien
 export const PATTERNS = [
   { id: 'noires', name: 'Noires', hint: 'Un coup par temps. Pour démarrer.', slots: 'D_D_D_D_' },
   { id: 'croches', name: 'Croches', hint: 'Bas-haut régulier, la base de tout.', slots: 'DUDUDUDU' },
   { id: 'folk', name: 'Folk', hint: 'Le motif de milliers de chansons.', slots: 'D_DU_UDU' },
   { id: 'galop', name: 'Galop', hint: 'Plus dense, pour le rock acoustique.', slots: 'D_DUD_DU' },
   { id: 'contre', name: 'Contretemps', hint: 'Uniquement sur les « et », façon reggae.', slots: '_U_U_U_U' },
+  { id: 'palm', name: 'Palm mute', hint: 'Croches étouffées, tout vers le bas. Le moteur du rock.', slots: 'MMMMMMMM', elec: true },
+  { id: 'rock', name: 'Rock', hint: 'Étouffé, avec un accent ouvert sur 1 et 3.', slots: 'DMMMDMMM', elec: true },
 ];
 
 export const PROGRESSIONS = [
@@ -83,6 +105,9 @@ export const PROGRESSIONS = [
   { id: 'pop', name: 'Am – F – C – G', seq: ['Am', 'F', 'C', 'G'], bars: 1 },
   { id: 'emcgd', name: 'Em – C – G – D', seq: ['Em', 'C', 'G', 'D'], bars: 1 },
   { id: 'ade', name: 'A – D – E', seq: ['A', 'D', 'E'], bars: 2 },
+  { id: 'pc-ega', name: 'E5 – G5 – A5', seq: ['E5', 'G5', 'A5'], bars: 1, elec: true },
+  { id: 'pc-acdg', name: 'A5 – C5 – D5 – G5', seq: ['A5', 'C5', 'D5', 'G5'], bars: 1, elec: true },
+  { id: 'pc-efgb', name: 'E5 – F5 – G5 – B5', seq: ['E5', 'F5', 'G5', 'B5'], bars: 1, elec: true },
   { id: 'blues', name: 'Blues en La (12 mesures)', seq: ['A7', 'A7', 'A7', 'A7', 'D7', 'D7', 'A7', 'A7', 'E7', 'D7', 'A7', 'E7'], bars: 1 },
 ];
 
@@ -93,6 +118,55 @@ export const SCALES = [
   { id: 'blues', name: 'Gamme blues', iv: [0, 3, 5, 6, 7, 10] },
   { id: 'maj', name: 'Gamme majeure', iv: [0, 2, 4, 5, 7, 9, 11] },
   { id: 'min', name: 'Gamme mineure', iv: [0, 2, 3, 5, 7, 8, 10] },
+];
+
+export const STAGES_ELEC = [
+  { name: 'Brancher et régler', lessons: [
+    { id: 'el-parts', title: 'Découvrir ta GRGR330EX', tab: null,
+      text: 'Deux micros humbuckers (manche et chevalet), un sélecteur à 5 positions, un bouton de volume, un de tonalité, et un vibrato à double blocage. Essaie les 5 positions du sélecteur sur le même accord : à un bout le micro chevalet, mordant, pour les riffs ; à l’autre le micro manche, plus rond ; au milieu, les deux.' },
+    { id: 'el-amp', title: 'Brancher l’ampli', tab: null,
+      text: 'Volume de l’ampli à zéro avant de brancher ou débrancher le jack. Commence en son clair : gain bas, graves, médiums et aigus à midi, puis monte le volume doucement. Sans ampli, un casque d’ampli ou une interface audio sur l’ordinateur font l’affaire.' },
+    { id: 'el-trem', title: 'Le vibrato à double blocage', tab: null,
+      text: 'Le sillet serre les cordes avec trois petites pièces vissées. Pour accorder aux mécaniques, desserre-les (clé Allen), accorde, resserre, puis ajuste avec les vis fines du chevalet. Pour le premier changement de cordes, suis un tutoriel pas à pas : c’est le réglage le plus délicat de cette guitare.' },
+    { id: 'el-tune', title: 'Accorder', tab: 'accordeur',
+      text: 'Même accordage que l’acoustique : Mi La Ré Sol Si Mi. Avec ce vibrato, tendre une corde fait baisser les autres : fais deux ou trois tours de toutes les cordes jusqu’à ce que tout tienne.' },
+    { id: 'el-routine', title: 'Une routine quotidienne', tab: 'journal',
+      text: 'Un objectif court, 10 à 15 minutes par jour, et le chrono du journal lancé à chaque séance. La régularité compte plus que la durée.' },
+  ] },
+  { name: 'Power chords', lessons: [
+    { id: 'el-pc1', title: 'Le power chord', tab: 'accords', chords: ['E5', 'A5', 'D5'],
+      text: 'Deux ou trois notes, sans tierce : ni majeur ni mineur, parfait avec la saturation. Ne joue que les cordes indiquées et étouffe les autres avec la paume ou le bout des doigts.' },
+    { id: 'el-pc2', title: 'Déplacer la forme', tab: 'accords', chords: ['G5', 'C5', 'F5'],
+      text: 'La même forme se déplace partout : la note grave donne le nom de l’accord. Index sur la corde de Mi ou de La, annulaire et auriculaire deux cases plus loin.' },
+    { id: 'el-pm', title: 'Le palm mute', tab: 'rythme',
+      text: 'Pose le tranchant de la main qui gratte sur les cordes, tout près du chevalet. Le son devient sourd et percussif. Trop loin du chevalet, les notes s’éteignent ; trop près, rien ne change.' },
+    { id: 'el-pcprog', title: 'Enchaîner E5 – G5 – A5', tab: 'exercices', chords: ['E5', 'G5', 'A5'],
+      text: 'Une mesure par accord. Glisse la main sans lâcher la forme : seuls le bras et la position changent.' },
+  ] },
+  { name: 'Riffs et technique', lessons: [
+    { id: 'el-riff1', title: 'Premier riff sur une corde', tab: 'riffs',
+      text: 'Lis la tablature : chaque ligne est une corde (Mi grave en bas), chaque chiffre une case. Commence à 50 % de la vitesse.' },
+    { id: 'el-alt', title: 'Le médiator alterné', tab: 'riffs',
+      text: 'Bas-haut-bas-haut sur chaque note, même lentement. C’est ce qui permettra d’aller vite plus tard, sans se crisper.' },
+    { id: 'el-legato', title: 'Hammer-on et pull-off', tab: 'riffs',
+      text: 'Hammer-on : frappe la corde avec un doigt pour faire sonner une note plus aiguë sans regratter. Pull-off : l’inverse, en tirant légèrement la corde en lâchant le doigt.' },
+    { id: 'el-boogie', title: 'Boogie en La', tab: 'riffs',
+      text: 'Le motif à deux cordes de tout le rock’n’roll. Index fixe en case 2, l’annulaire va et vient en case 4.' },
+  ] },
+  { name: 'Accords ouverts', lessons: [
+    { id: 'el-open', title: 'Em, Am, G, C, D en son clair', tab: 'accords', chords: ['Em', 'Am', 'G', 'C', 'D'],
+      text: 'Les accords de l’acoustique servent aussi en électrique, en son clair, micro manche. Laisse la saturation pour les power chords.' },
+    { id: 'el-ear', title: 'L’oreille : majeur ou mineur', tab: 'oreille',
+      text: 'Cinq minutes d’écoute par jour. Vise 80 % de bonnes réponses, puis passe à « Quel accord ? ».' },
+  ] },
+  { name: 'Premiers solos', lessons: [
+    { id: 'el-penta', title: 'Pentatonique de La', tab: 'riffs',
+      text: 'Case 5, la gamme de presque tous les solos rock et blues. Joue-la en montant et en descendant, en médiator alterné, puis improvise dessus.' },
+    { id: 'el-bend', title: 'Le bend', tab: 'manche',
+      text: 'Pousse la corde vers le haut avec deux ou trois doigts ensemble, jusqu’à entendre la note deux cases plus haut. Joue d’abord la note cible pour savoir où aller.' },
+    { id: 'el-song', title: 'Ta première chanson', tab: 'chansons',
+      text: 'Colle la grille d’une chanson rock dans l’onglet Chansons et joue-la en power chords, même lentement, sans t’arrêter aux erreurs.' },
+  ] },
 ];
 
 export const STAGES = [

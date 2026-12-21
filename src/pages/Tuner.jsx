@@ -53,6 +53,48 @@ function Headstock({ fr, active, near, onPick }) {
   );
 }
 
+// Tête 6 en ligne (type RG) : toutes les mécaniques du même côté, Mi grave près du sillet
+const PEGS6 = [0, 1, 2, 3, 4, 5].map((i) => ({ x: 52, y: 292 - i * 50, post: [150 - i * 2, 292 - i * 50] }));
+
+function Headstock6({ fr, active, near, onPick }) {
+  return (
+    <svg className="headstock" viewBox="0 0 320 400" role="group" aria-label="Cordes de la guitare">
+      <defs>
+        <linearGradient id="hs6" x1="0" x2="1">
+          <stop offset="0" stopColor="#2a2a2a" />
+          <stop offset="1" stopColor="#161616" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="160" cy="392" rx="70" ry="6" className="hs-shadow" />
+      <rect x="124" y="350" width="72" height="44" fill="#151515" />
+      <path d="M124 352 L112 300 L110 40 Q110 18 132 16 L150 14 Q212 40 236 96 L212 120 L196 352 Z" fill="url(#hs6)" stroke="#5a5a5a" strokeWidth="1.5" />
+      {PEGS6.map((p, i) => (
+        <g key={i}>
+          <line x1={p.post[0]} y1={p.post[1]} x2={p.x + 24} y2={p.y} className="hs-shaft" />
+          <line x1={NUT_X[i]} y1="352" x2={p.post[0] + 4} y2={p.post[1]} className="hs-str" strokeWidth={2.4 - i * 0.3} />
+          <circle cx={p.post[0]} cy={p.post[1]} r="6" className="hs-post" />
+        </g>
+      ))}
+      <rect x="120" y="340" width="80" height="16" rx="3" className="hs-lock" />
+      {[128, 152, 176].map((x) => <rect key={x} x={x} y="336" width="16" height="10" rx="2" className="hs-clamp" />)}
+      {PEGS6.map((p, i) => {
+        const st = STRINGS[i];
+        const cls = 'peg' + (active === i ? ' on' : '') + (near === i ? ' near' : '');
+        return (
+          <g key={'p' + i} className={cls} tabIndex={0} role="button"
+            aria-label={`Corde ${st.n}, ${st.label} : jouer la note de référence`}
+            onClick={() => onPick(i)}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(i); } }}>
+            <rect x={p.x - 34} y={p.y - 22} width="68" height="44" rx="20" />
+            <text x={p.x} y={p.y + 1} className="peg-note">{fr ? st.fr : st.en}</text>
+            <text x={p.x} y={p.y + 16} className="peg-n">corde {st.n}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 function Gauge({ cents }) {
   const has = cents != null;
   const c = has ? Math.max(-50, Math.min(50, cents)) : 0;
@@ -81,7 +123,9 @@ function Gauge({ cents }) {
   );
 }
 
-export default function Tuner({ fr }) {
+export default function Tuner({ fr, guitar }) {
+  const elec = guitar?.id === 'electrique';
+  const Head = elec ? Headstock6 : Headstock;
   const [target, setTarget] = useState(null);
   const [repeat, setRepeat] = useStored('tuner-repeat', false);
   const [mic, setMic] = useState('off'); // off | on | error
@@ -164,7 +208,7 @@ export default function Tuner({ fr }) {
   return (
     <section className="tuner">
       <div className="tuner-hs">
-        <Headstock fr={fr} active={target} near={target == null ? near : null}
+        <Head fr={fr} active={target} near={target == null ? near : null}
           onPick={(i) => { setTarget(i); pluck(STRINGS[i].midi); }} />
       </div>
       <div className="tuner-panel">
@@ -186,7 +230,14 @@ export default function Tuner({ fr }) {
         {mic === 'error' && (
           <p className="note-box">Le micro n’est pas accessible ici (refusé, ou aperçu intégré qui le bloque). Lance l’app en local pour l’accordeur automatique, ou accorde à l’oreille : touche une mécanique, écoute, et tourne jusqu’à ce que les deux sons se fondent.</p>
         )}
-        <p className="muted small">Astuce : accorde toujours en montant vers la note. Si tu la dépasses, redescends un peu et remonte, la corde tiendra mieux.</p>
+        {elec ? (
+          <div className="elec-tips">
+            <p><b>Vibrato à double blocage.</b> Si les trois pièces du sillet sont serrées, les mécaniques ne servent plus : accorde avec les petites vis du chevalet. Pour un grand écart (cordes neuves), desserre le sillet à la clé Allen, accorde aux mécaniques, resserre, puis finis aux vis du chevalet.</p>
+            <p className="muted small">Tendre une corde fait baisser les autres avec ce vibrato : fais plusieurs tours. Débranchée, une électrique sonne peu : rapproche le micro du téléphone ou de l’ordinateur du chevalet.</p>
+          </div>
+        ) : (
+          <p className="muted small">Astuce : accorde toujours en montant vers la note. Si tu la dépasses, redescends un peu et remonte, la corde tiendra mieux.</p>
+        )}
       </div>
     </section>
   );

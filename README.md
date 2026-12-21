@@ -1,6 +1,7 @@
 # Apprendre la guitare
 
-App React (Vite) pour apprendre la guitare acoustique en accordage standard.
+App React (Vite) pour apprendre la guitare en accordage standard, en acoustique (Ibanez AEWC621) ou en électrique (Ibanez Gio GRGR330EX).
+Le sélecteur en haut change le parcours, la tête de guitare de l'accordeur et le son (acoustique, électrique clair ou saturé).
 
 ## Lancer en local
 
@@ -32,7 +33,8 @@ Les données (progression, chansons, journal) restent dans le navigateur de chaq
 - **Journal** : chrono de séance (continue entre les onglets), objectif quotidien, jours d'affilée, calendrier sur 16 semaines, historique des séances et progression au défi 1 minute.
 - **Accordeur** : notes de référence (clic sur les mécaniques) et accordeur au micro.
 - **Accords** : 20 accords avec diagramme et son.
-- **Rythme** : métronome, tap tempo et motifs de grattage joués sur un accord.
+- **Rythme** : métronome, tap tempo et motifs de grattage (dont palm mute) joués sur un accord.
+- **Riffs** : tablatures qui défilent au tempo (riffs, power chords, médiator alterné, legato, boogie, pentatonique), vitesse réglable.
 - **Exercices** : enchaînements d'accords en rythme et défi 1 minute avec records.
 - **Oreille** : majeur ou mineur, reconnaître un accord, une corde à vide ou un intervalle ; les réponses ratées reviennent plus souvent, précision enregistrée.
 - **Chansons** : grilles collées (ChordPro `[Am]paroles` ou accords au-dessus des paroles), lecture au tempo, transposition.
@@ -41,6 +43,7 @@ Les données (progression, chansons, journal) restent dans le navigateur de chaq
 ## Structure
 
 - `src/music.js` : données (cordes, accords, rythmes, grilles, gammes, leçons)
+- `src/riffs.js` : riffs en tablature
 - `src/songs.js` : lecture des grilles, noms d'accords, transposition, chansons d'exemple
 - `src/store.js` : état partagé enregistré dans le navigateur, dates locales, chrono
 - `src/Install.jsx` : bouton et aide à l'installation

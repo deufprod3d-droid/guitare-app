@@ -26,10 +26,11 @@ export function Tempo({ bpm, setBpm, idPrefix }) {
   );
 }
 
-export default function Rhythm() {
+export default function Rhythm({ guitar }) {
+  const elec = guitar?.id === 'electrique';
   const [bpm, setBpm] = useStored('rhythm-bpm', 70);
   const [pid, setPid] = useStored('rhythm-pattern', 'folk');
-  const [chord, setChord] = useStored('rhythm-chord', 'Em');
+  const [chord, setChord] = useStored(elec ? 'rhythm-chord-elec' : 'rhythm-chord', elec ? 'E5' : 'Em');
   const [play, setPlay] = useStored('rhythm-strum', true);
   const [clk, setClk] = useStored('rhythm-click', true);
   const pattern = PATTERNS.find((p) => p.id === pid) ?? PATTERNS[0];
@@ -38,7 +39,7 @@ export default function Rhythm() {
     const slot = n % 8;
     if (clk && slot % 2 === 0) click(t, slot === 0);
     const s = pattern.slots[slot];
-    if (play && s !== '_') strum(chordNotes(CHORD[chord] ?? CHORDS[0]), s === 'D', t);
+    if (play && s !== '_') strum(chordNotes(CHORD[chord] ?? CHORDS[0]), s !== 'U', t, 0.018, s === 'M');
   });
   const cur = metro.step < 0 ? -1 : metro.step % 8;
 
@@ -46,7 +47,7 @@ export default function Rhythm() {
     <section>
       <div className="section-head">
         <h2>Rythme</h2>
-        <p className="muted">↓ = vers le bas, ↑ = vers le haut. La main bouge en continu, même sur les cases vides.</p>
+        <p className="muted">↓ = vers le bas, ↑ = vers le haut, PM = palm mute. La main bouge en continu, même sur les cases vides.</p>
       </div>
 
       <div className="stage-box">
@@ -55,7 +56,8 @@ export default function Rhythm() {
             const s = pattern.slots[i];
             return (
               <div key={i} className={'slot' + (cur === i ? ' now' : '') + (s === '_' ? ' rest' : '')}>
-                <span className="arrow">{s === 'D' ? '↓' : s === 'U' ? '↑' : '·'}</span>
+                <span className="arrow">{s === 'D' || s === 'M' ? '↓' : s === 'U' ? '↑' : '·'}</span>
+                {s === 'M' && <span className="pm">PM</span>}
                 <span className="count">{c}</span>
               </div>
             );
@@ -83,7 +85,7 @@ export default function Rhythm() {
         {PATTERNS.map((p) => (
           <button type="button" key={p.id} className="pattern" aria-pressed={p.id === pid} onClick={() => setPid(p.id)}>
             <strong>{p.name}</strong>
-            <span className="mini-slots">{[...p.slots].map((s, i) => <i key={i}>{s === 'D' ? '↓' : s === 'U' ? '↑' : '·'}</i>)}</span>
+            <span className="mini-slots">{[...p.slots].map((s, i) => <i key={i} className={s === 'M' ? 'm' : ''}>{s === 'D' || s === 'M' ? '↓' : s === 'U' ? '↑' : '·'}</i>)}</span>
             <span className="muted">{p.hint}</span>
           </button>
         ))}

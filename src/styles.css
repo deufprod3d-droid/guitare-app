@@ -404,3 +404,31 @@ input[type=number] { width: 8em; }
 .top { padding-top: max(24px, env(safe-area-inset-top, 0px)); }
 .foot { padding-bottom: max(40px, env(safe-area-inset-bottom, 0px)); }
 .player { padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
+
+/* Riffs */
+.riff-box { margin-top: 16px; display: grid; gap: 16px; }
+.riff-head p { margin: 6px 0 0; max-width: 70ch; }
+.tab-wrap { background: var(--bg); border-radius: 14px; padding: 6px 0; }
+.tab { display: block; height: auto; }
+.tab-line { stroke: #5a554e; stroke-width: 1.4; }
+.tab-bar { stroke: #7a746a; stroke-width: 2; }
+.tab-str { fill: var(--mut); font: 600 14px Inter, sans-serif; text-anchor: middle; }
+.tab-bg { fill: var(--bg); }
+.tab-fret { fill: var(--ink); font: 800 17px var(--disp); text-anchor: middle; }
+.tab-tech { fill: var(--mut); font: 600 13px Inter, sans-serif; text-anchor: middle; }
+.tab-ev { cursor: pointer; }
+.tab-now { fill: var(--acc); }
+.tab-ev.on .tab-bg { fill: var(--acc); }
+.tab-ev.on .tab-fret { fill: var(--acc-ink); }
+.riff-ctl { margin: 0; }
+.riff-speed { flex: 1 1 240px; }
+.riff-speed input { width: 100%; }
+.guitar-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.slot .pm { display: block; font-size: 13px; font-weight: 700; color: var(--mut); }
+.slot.now .pm { color: var(--acc-ink); }
+.mini-slots i.m { color: var(--acc); }
+.pattern[aria-pressed=true] .mini-slots i.m { color: #b3261e; }
+.hs-lock { fill: #2b2b2b; stroke: #8d877c; stroke-width: 1.5; }
+.hs-clamp { fill: #8d877c; }
+.elec-tips { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+.elec-tips p { margin: 4px 0; }

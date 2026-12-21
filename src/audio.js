@@ -2,19 +2,64 @@ import { useEffect, useRef, useState } from 'react';
 import { freqOf } from './music.js';
 
 let ctx = null;
-let out = null;
+let out = null;   // entrée commune de tous les sons de guitare
+let tone = null;  // filtre final
+let drive = null; // chaîne de saturation
+let voice = 'acoustic'; // acoustic | clean | drive
+
+// Saturation façon ampli : distorsion douce, puis filtres qui imitent un baffle.
+function makeDrive(c) {
+  const pre = c.createGain();
+  pre.gain.value = 6;
+  const hp = c.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 110;
+  const sh = c.createWaveShaper();
+  const n = 2048;
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; curve[i] = Math.tanh(3 * x); }
+  sh.curve = curve;
+  sh.oversample = '4x';
+  const cab = c.createBiquadFilter();
+  cab.type = 'lowpass';
+  cab.frequency.value = 3200;
+  cab.Q.value = 0.9;
+  const mid = c.createBiquadFilter();
+  mid.type = 'peaking';
+  mid.frequency.value = 900;
+  mid.gain.value = 3;
+  const post = c.createGain();
+  post.gain.value = 0.22;
+  pre.connect(hp).connect(sh).connect(mid).connect(cab).connect(post);
+  return { input: pre, output: post };
+}
+
+function route() {
+  if (!ctx) return;
+  out.disconnect();
+  drive.output.disconnect();
+  tone.frequency.value = voice === 'acoustic' ? 4500 : voice === 'clean' ? 3800 : 6000;
+  if (voice === 'drive') { out.connect(drive.input); drive.output.connect(tone); } else out.connect(tone);
+}
+
+export function setVoice(v) {
+  voice = v;
+  route();
+}
 
 // Le contexte audio doit être créé ou relancé depuis un clic.
 export function ac() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC();
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = 4500;
+    tone = ctx.createBiquadFilter();
+    tone.type = 'lowpass';
+    tone.frequency.value = 4500;
     const comp = ctx.createDynamicsCompressor();
-    lp.connect(comp).connect(ctx.destination);
-    out = lp;
+    tone.connect(comp).connect(ctx.destination);
+    out = ctx.createGain();
+    drive = makeDrive(ctx);
+    route();
   }
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
@@ -50,7 +95,8 @@ function stringBuffer(f) {
   return { buf, f0: sr / period };
 }
 
-export function pluck(midi, when = 0, vol = 0.5) {
+// dur : coupe la note (palm mute, notes étouffées)
+export function pluck(midi, when = 0, vol = 0.5, dur = 0) {
   const c = ac();
   const f = freqOf(midi);
   const { buf, f0 } = stringBuffer(f);
@@ -58,17 +104,31 @@ export function pluck(midi, when = 0, vol = 0.5) {
   s.buffer = buf;
   s.playbackRate.value = f / f0;
   const g = c.createGain();
-  g.gain.value = vol;
-  s.connect(g).connect(out);
-  s.start(when || c.currentTime);
+  const t = when || c.currentTime;
+  const v = voice === 'acoustic' ? vol : vol * 0.85;
+  g.gain.setValueAtTime(v, t);
+  s.connect(g);
+  if (dur) {
+    // étouffé : moins d'aigus et extinction rapide
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 900;
+    g.connect(lp).connect(out);
+    g.gain.setTargetAtTime(0.0001, t + dur * 0.4, dur * 0.25);
+    s.start(t);
+    s.stop(t + dur * 3);
+  } else {
+    g.connect(out);
+    s.start(t);
+  }
 }
 
 // Gratte un accord (vers le bas = grave → aigu)
-export function strum(notes, down = true, when = 0, gap = 0.018) {
+export function strum(notes, down = true, when = 0, gap = 0.018, mute = false) {
   const t = when || ac().currentTime;
   const list = down ? notes : [...notes].reverse();
   const vol = (down ? 0.32 : 0.22) * (6 / Math.max(4, list.length));
-  list.forEach((m, i) => pluck(m, t + i * gap, vol));
+  list.forEach((m, i) => pluck(m, t + i * (mute ? gap * 0.4 : gap), vol, mute ? 0.16 : 0));
 }
 
 export function arpeggio(notes, gap = 0.28) {
