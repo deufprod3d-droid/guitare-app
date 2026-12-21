@@ -477,3 +477,6 @@ input[type=number] { width: 8em; }
   .guitar-hero .gh-pic { animation: gh-in .35s ease-out; }
   @keyframes gh-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
 }
+.gh-pic.is-cutout { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 45%, #4a4a4a66, transparent 65%); }
+.gh-pic.is-cutout img { display: block; max-width: 100%; max-height: 380px; object-fit: contain; filter: drop-shadow(0 18px 14px #000c); }
+.gh-pic.is-cutout::after { content: ''; display: block; width: 70%; height: 10px; margin-top: 4px; border-radius: 50%; background: #000; opacity: .5; filter: blur(6px); }
