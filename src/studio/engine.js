@@ -1,6 +1,7 @@
 import { ac } from '../audio.js';
 import { WORKLET_CODE } from './worklets.js';
 import { createAmp, cabIRWanted } from './amps.js';
+import { REV, revKey } from './reverbs.js';
 
 // ---------- Graphe du studio ----------
 // guitare → canal → gain d'entrée → gate → compresseur → saturation → ampli (EQ) → baffle
@@ -10,7 +11,7 @@ import { createAmp, cabIRWanted } from './amps.js';
 let S = null;
 let ready = null;
 
-const smooth = (param, v, c) => param.setTargetAtTime(v, c.currentTime, 0.02);
+const smooth = (param, v, c, tau = 0.02) => param.setTargetAtTime(v, c.currentTime, tau);
 
 // Étage avec bypass sans clic
 function stage(c, build) {
@@ -180,10 +181,33 @@ async function build() {
     return { first: d, last: lp, d, fb };
   });
 
+  // Réverb : deux convolueurs en fondu enchaîné pour changer de salle sans clic
   const reverb = send(c, (c2) => {
-    const cv = c2.createConvolver();
-    cv.buffer = impulse(c2);
-    return { first: cv, last: cv };
+    const pre = c2.createGain();
+    const out = c2.createGain();
+    const slots = [0, 1].map(() => {
+      const cv = c2.createConvolver();
+      const g = c2.createGain(); g.gain.value = 0;
+      pre.connect(cv).connect(g).connect(out);
+      return { cv, g, key: null };
+    });
+    const bufs = new Map([['synth', impulse(c2)]]);
+    slots[0].cv.buffer = bufs.get('synth'); slots[0].key = 'synth'; slots[0].g.gain.value = 1;
+    let cur = 0;
+    return {
+      first: pre, last: out, bufs,
+      has: (k) => bufs.has(k),
+      add: (k, b) => bufs.set(k, b),
+      use(k, gain) {
+        const s0 = slots[cur];
+        if (s0.key === k) { smooth(s0.g.gain, gain, c2); return; }
+        if (!bufs.has(k)) return;
+        const n = 1 - cur;
+        slots[n].cv.buffer = bufs.get(k); slots[n].key = k;
+        smooth(slots[n].g.gain, gain, c2, 0.08); smooth(s0.g.gain, 0, c2, 0.08);
+        cur = n;
+      },
+    };
   });
 
   const vol = c.createGain();
@@ -301,6 +325,18 @@ export function readTunerInput() {
 }
 // IR de baffle intégrée : chargée à la demande, puis l'ampli se reconstruit avec
 const cabLoading = new Map();
+const revLoading = new Map();
+function loadReverb(key) {
+  if (revLoading.has(key)) return revLoading.get(key);
+  const pr = fetch(new URL('rev/' + key + '.wav', document.baseURI))
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then((ab) => S.c.decodeAudioData(ab))
+    .then((buf) => { S.reverb.add(key, buf); if (lastFx) applyFx(lastFx); })
+    .catch(() => { revLoading.delete(key); });
+  revLoading.set(key, pr);
+  return pr;
+}
+
 function loadCabIR(key) {
   if (cabLoading.has(key)) return cabLoading.get(key);
   const pr = fetch(new URL('ir/' + key + '.wav', document.baseURI))
@@ -360,6 +396,9 @@ export function applyFx(fx) {
   smooth(S.delay.fb.gain, fx.delay.fb, c);
   S.delay.mix(fx.delay.on ? fx.delay.mix : 0);
   S.reverb.mix(fx.reverb.on ? fx.reverb.mix : 0);
+  const rk = revKey(fx.reverb.type, fx.amp.model);
+  if (S.reverb.has(rk)) S.reverb.use(rk, REV[rk].gain);
+  else if (fx.reverb.on) loadReverb(rk);
   smooth(S.vol.gain, fx.vol, c);
 }
 

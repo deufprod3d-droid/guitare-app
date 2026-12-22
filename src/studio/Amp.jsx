@@ -1,3 +1,4 @@
+import { REVERBS, REV, REV_GROUPS, revKey, REV_CREDIT } from './reverbs.js';
 import { useEffect, useRef, useState } from 'react';
 import { useStored } from '../store.js';
 import { detectPitch } from '../audio.js';
@@ -217,14 +218,25 @@ export default function Amp({ f, upd, setFx, guitar, connected, fr }) {
   ];
   // pédales compactes : [id, nom, sous-titre, boutons]
   const K = (id, label, value, min, max, step, def, fmt, onChange) => ({ id, label, value, min, max, step, def, fmt, onChange });
+  const rk = revKey(f.reverb.type, f.amp.model);
   const whIdx = Math.max(0, WH.findIndex(([v]) => v === f.whammy.semi));
   const pedals = [
-    ['comp', 'Compresseur', 'Sustainer', [K('amp-comp', 'Sustain', -f.comp.th, 10, 50, 1, 28, (v) => v, (v) => upd('comp', 'th')(-v))]],
+    ['comp', 'Sustain', 'Compresseur', [K('amp-comp', 'Level', -f.comp.th, 10, 50, 1, 28, (v) => v, (v) => upd('comp', 'th')(-v))]],
     ['drive', 'Overdrive', 'Tube drive', [K('amp-od', 'Drive', f.drive.gain, 0, 1, 0.01, 0.3, ten, upd('drive', 'gain')), K('amp-od-tone', 'Tone', f.drive.tone, 0, 1, 0.01, 0.6, ten, upd('drive', 'tone'))]],
     ['whammy', 'Whammy', 'Pitch shifter', [K('amp-wh-int', 'Pitch', whIdx, 0, 3, 1, 0, (v) => WH[v][1], (v) => upd('whammy', 'semi')(WH[v][0])), K('amp-wh-mix', 'Mix', f.whammy.mix, 0, 1, 0.01, 0.5, ten, upd('whammy', 'mix'))]],
     ['phaser', 'Phaser', 'Six étages', [K('amp-ph', 'Rate', f.phaser.rate, 0, 1, 0.01, 0.3, ten, upd('phaser', 'rate')), K('amp-ph-mix', 'Depth', f.phaser.mix, 0, 1, 0.01, 0.6, ten, upd('phaser', 'mix'))]],
     ['chorus', 'Chorus', 'Ensemble', [K('amp-ch-rate', 'Rate', f.chorus.rate, 0, 1, 0.01, 0.3, ten, upd('chorus', 'rate')), K('amp-ch', 'Depth', f.chorus.mix, 0, 1, 0.01, 0.5, ten, upd('chorus', 'mix'))]],
     ['delay', 'Delay', 'Echo', [K('amp-dl-time', 'Time', f.delay.time, 0.05, 1.2, 0.01, 0.36, (v) => Math.round(v * 1000) + ' ms', upd('delay', 'time')), K('amp-dl', 'Repeat', f.delay.fb, 0, 0.85, 0.01, 0.3, ten, upd('delay', 'fb'))]],
+    ['reverb', 'Réverb', REV[rk].group === 'Simple' ? 'Calculée' : REV[rk].name, [K('amp-rv-mix', 'Level', f.reverb.mix, 0, 1, 0.01, 0.2, ten, upd('reverb', 'mix'))], (
+      <select id="rev-type" className="cp-select" aria-label="Type de réverb" value={f.reverb.type ?? 'auto'} onChange={(e) => upd('reverb', 'type')(e.target.value)}>
+        <option value="auto">Auto : {REV[revKey('auto', f.amp.model)].name}</option>
+        {REV_GROUPS.map((g) => (
+          <optgroup key={g} label={g}>
+            {REVERBS.filter((r) => r.group === g).map((r) => <option key={r.key} value={r.key} title={r.detail}>{r.name}</option>)}
+          </optgroup>
+        ))}
+      </select>
+    )],
   ];
 
   return (
@@ -256,6 +268,7 @@ export default function Amp({ f, upd, setFx, guitar, connected, fr }) {
           {((f.amp.cab === 'auto' && m.ir) || IRS[cabKey(f.amp.cab)]) && (
             <span className="info-note">✓ Baffle chargé · <a href="https://darwinscat.com/audio-tools/guitar-cab-builder" target="_blank" rel="noreferrer">{IR_CREDIT}</a></span>
           )}
+          {f.reverb.on && rk !== 'synth' && <span className="info-note">Réverb : {REV[rk].name} · <a href="https://github.com/andigamesandmusic/reverb.js" target="_blank" rel="noreferrer">{REV_CREDIT}</a></span>}
         </div>
       </div>
 
@@ -281,7 +294,7 @@ export default function Amp({ f, upd, setFx, guitar, connected, fr }) {
       </div>
 
       <div className="pedalboard">
-        {pedals.map(([id, name, sub, ks]) => {
+        {pedals.map(([id, name, sub, ks, extra]) => {
           const on = f[id].on;
           return (
             <div key={id} className={'cpedal c-' + id + (on ? ' on' : '')}>
@@ -291,6 +304,7 @@ export default function Amp({ f, upd, setFx, guitar, connected, fr }) {
                 <div className={'cp-knobs n' + ks.length}>
                   {ks.map((k) => <Dial key={k.id} {...k} size={54} kind="pedal" ticks={false} />)}
                 </div>
+                {extra}
                 <div className="cp-name"><b>{name}</b><small>{sub}</small></div>
               </div>
               <button type="button" id={'stomp-' + id} className="cp-pad" aria-pressed={on} aria-label={(on ? 'Couper ' : 'Allumer ') + name}

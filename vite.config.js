@@ -36,6 +36,12 @@ export default defineConfig({
             options: { cacheName: 'cab-irs', expiration: { maxEntries: 80 }, cacheableResponse: { statuses: [0, 200] } },
           },
           {
+            // réverbs : idem
+            urlPattern: ({ url }) => url.pathname.includes('/rev/') && url.pathname.endsWith('.wav'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'reverbs', expiration: { maxEntries: 30 }, cacheableResponse: { statuses: [0, 200] } },
+          },
+          {
             urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com',
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'google-fonts-css' },

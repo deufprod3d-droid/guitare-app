@@ -57,3 +57,5 @@ Les données (progression, chansons, journal) restent dans le navigateur de chaq
 ## Crédits
 
 IR de baffles (`public/ir`) : Darwin's Cat, [darwinscat.com](https://darwinscat.com/audio-tools/guitar-cab-builder), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Les 69 IR de l'archive v1.1 (48 kHz), reprises sans modification sous leur nom d'origine (voir `public/ir/LICENSE.txt`).
+
+Réverbs (`public/rev`) : salles enregistrées par l'[OpenAIR](https://www.openair.hosted.york.ac.uk/) (AudioLab, Université de York), distribuées avec [Reverb.js](https://github.com/andigamesandmusic/reverb.js) — domaine public, CC BY ou CC BY-SA selon le fichier ; ressorts d'[Adventure Kid](https://www.adventurekid.se/akrt/free-reverb-impulse-responses/), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Fichiers raccourcis et rééchantillonnés ; détail et licence de chacun dans `public/rev/LICENSE.txt`.

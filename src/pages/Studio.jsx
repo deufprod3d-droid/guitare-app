@@ -1,3 +1,4 @@
+import { REVERBS } from '../studio/reverbs.js';
 import { useEffect, useRef, useState } from 'react';
 import { ac } from '../audio.js';
 import { useStored } from '../store.js';
@@ -267,6 +268,12 @@ function FxBoard({ guitar, bpm, connected, fr }) {
           <button type="button" id="fx-delay-sync" className="small-btn" onClick={() => upd('delay', 'time')(Math.round((60 / bpm) * 0.75 * 1000) / 1000)}>Caler sur le tempo ({bpm} BPM)</button>
         </Pedal>
         <Pedal id="reverb" name="Réverb" on={f.reverb.on} setOn={upd('reverb', 'on')}>
+          <label className="field small">Lieu
+            <select value={f.reverb.type ?? 'auto'} onChange={(e) => upd('reverb', 'type')(e.target.value)}>
+              <option value="auto">Auto (selon l’ampli)</option>
+              {REVERBS.map((r) => <option key={r.key} value={r.key}>{r.group} · {r.name}</option>)}
+            </select>
+          </label>
           <Knob id="fx-reverb-mix" label="Dosage" value={f.reverb.mix} min={0} max={1} step={0.01} fmt={pct} onChange={upd('reverb', 'mix')} />
         </Pedal>
         <Pedal id="vol" name="Volume">

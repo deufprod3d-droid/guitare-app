@@ -763,7 +763,7 @@ button.foot[aria-pressed=true] { color: var(--acc); border-color: var(--acc); ba
 }
 
 /* ---------- Pédales compactes ---------- */
-.pedalboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding: 16px; border-radius: 18px;
+.pedalboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 14px; padding: 16px; border-radius: 18px;
   background: repeating-linear-gradient(0deg, #0e0e0f 0 3px, #161617 3px 6px); border: 1px solid #2a2a2a; box-shadow: inset 0 3px 10px #000; }
 .cpedal { --enamel: #888; --enamel2: #555; --ink-p: #111; position: relative; display: flex; flex-direction: column; border-radius: 12px 12px 14px 14px;
   background: linear-gradient(160deg, color-mix(in srgb, var(--enamel) 88%, #fff) 0%, var(--enamel) 35%, var(--enamel2) 100%);
@@ -812,3 +812,8 @@ button.foot[aria-pressed=true] { color: var(--acc); border-color: var(--acc); ba
   color: var(--ink-p); text-shadow: none; opacity: .85; }
 .cp-name b { overflow-wrap: anywhere; }
 @media (max-width: 520px) { .cp-name b { font-size: 14px; overflow-wrap: normal; } .cp-name small { font-size: 9.5px; letter-spacing: .08em; } }
+.c-reverb { --enamel: #7b4fd6; --enamel2: #5532a6; --ink-p: #fff; }
+.cp-select { width: 100%; margin-top: 6px; min-height: 34px; padding: 4px 8px; font-size: 12px; border-radius: 6px;
+  background: #0d0b12; color: #e9e2ff; border: 1px solid #0008; box-shadow: inset 0 2px 4px #000a; }
+.c-reverb .knob-art .tick { stroke: #fff; }
+.cp-name b { overflow-wrap: normal; white-space: nowrap; }

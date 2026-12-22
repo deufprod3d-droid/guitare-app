@@ -1,0 +1,31 @@
+Réverbs à convolution utilisées par le Studio
+
+Tous les fichiers ont été raccourcis (fin du déclin), fondus en sortie,
+rééchantillonnés à 32 kHz et convertis en 16 bits. Les fichiers modifiés gardent
+la licence de l'original (pour CC BY-SA : même licence, CC BY-SA).
+
+Ressorts : Adventure Kid (Kristoffer Ekstrand), https://www.adventurekid.se/akrt/free-reverb-impulse-responses/
+  Licence : Creative Commons Attribution 4.0 International (CC BY 4.0). Ressorts émulés par logiciel.
+
+Salles : OpenAIR, AudioLab de l'Université de York (openairlib.net), distribuées avec
+  Reverb.js (Andi, https://github.com/andigamesandmusic/reverb.js), licence indiquée par fichier.
+Rack années 80 : enregistré par Andi (Reverb.js, 2011) sur un Alesis Midiverb II. CC BY-SA 3.0.
+
+spring-court.wav  <-  AKIR Springer 10  (CC BY 4.0)
+spring-ample.wav  <-  AKIR Uni Springer 09  (CC BY 4.0)
+spring-stereo.wav  <-  AKIR Dual Springer 07  (CC BY 4.0)
+spring-surf.wav  <-  AKIR Smooth Springer 14  (CC BY 4.0)
+room-salon.wav  <-  Domestic Living Room  (Domaine public)
+room-chambre.wav  <-  Empty Apartment Bedroom  (Domaine public)
+room-atelier.wav  <-  Basement  (Domaine public)
+room-bureau.wav  <-  Terry's Typing Room  (CC BY-SA)
+hall-bal.wav  <-  Spokane Woman's Club  (CC BY)
+hall-parking.wav  <-  Underground Car Park  (CC BY-SA)
+hall-tunnel.wav  <-  Purnodes Railroad Tunnel  (Domaine public)
+hall-gymnase.wav  <-  Sports Centre, University of York  (CC BY-SA)
+church-petite.wav  <-  Saint Lawrence Church, Molenbeek-Wersbeek  (Domaine public)
+church-medievale.wav  <-  St Andrew's Church  (CC BY-SA)
+church-gothique.wav  <-  St Patrick's Church, Patrington (position 1)  (CC BY-SA)
+church-cathedrale.wav  <-  York Minster  (CC BY-SA)
+church-mausolee.wav  <-  Hamilton Mausoleum  (CC BY-SA)
+rack-80s.wav  <-  Alesis Midiverb II, preset 29  (CC BY-SA)
