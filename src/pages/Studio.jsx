@@ -38,7 +38,7 @@ function InputPanel({ conn, setConn }) {
   const [outId, setOutId] = useStored('studio-output', 'default');
   const [outErr, setOutErr] = useState('');
   const [err, setErr] = useState('');
-  const [lv, setLv] = useState({ main: 0, l: 0, r: 0 });
+  const [lv, setLv] = useState({ main: 0, l: 0, r: 0, out: 0 });
   const [clipped, setClipped] = useState(false);
 
   useEffect(() => { E.setInput({ channel, gain: 10 ** (gainDb / 20), monitor }); }, [channel, gainDb, monitor, conn]);
@@ -167,8 +167,10 @@ function InputPanel({ conn, setConn }) {
           )}
           <button type="button" id="studio-test" onClick={() => E.testSound()}>🔊 Tester le son</button>
         </div>
+        <div className="out-meter"><span>Sortie</span><Meter value={lv.out ?? 0} label="Niveau envoyé au casque" /></div>
+        {lv.state && lv.state !== 'running' && <p className="warn small">Le son de l’app est en pause : clique sur « Tester le son » pour le réveiller.</p>}
         {outErr && <p className="warn small">{outErr}</p>}
-        <p className="muted small">Tu n’entends rien au test ? Choisis ta carte son dans « Sortie » et branche le casque dessus, puis remonte son bouton de volume (souvent « Phones » ou « Monitor »).</p>
+        <p className="muted small">Quand tu joues, la barre « Sortie » doit bouger. Si elle bouge mais que tu n’entends rien : choisis ta carte son dans « Sortie du son », branche le casque dessus et monte son volume (souvent « Phones » ou « Monitor »).</p>
       </div>
       {!monitor && <p className="warn small">« M’entendre dans le casque » est décoché : coche-le pour entendre ta guitare.</p>}
       <div className="row">

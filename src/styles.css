@@ -819,3 +819,4 @@ button.foot[aria-pressed=true] { color: var(--acc); border-color: var(--acc); ba
 .cp-name b { overflow-wrap: normal; white-space: nowrap; }
 .out-box { margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px dashed var(--line, #333); }
 .out-box .row { align-items: flex-end; }
+.out-meter { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--muted, #999); }

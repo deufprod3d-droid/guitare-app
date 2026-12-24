@@ -84,6 +84,8 @@ async function build() {
   master.connect(limiter).connect(c.destination);
   const tap = c.createMediaStreamDestination();
   master.connect(tap);
+  const outMeter = c.createAnalyser(); outMeter.fftSize = 1024;
+  limiter.connect(outMeter);
 
   // entrée : deux canaux de la carte son → mono
   const split = c.createChannelSplitter(2);
@@ -234,7 +236,7 @@ async function build() {
   const nd = noise.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
 
-  S = { c, worklets, master, tap, split, chL, chR, trim, meter, tunerAn, meterL, meterR, gate, whammy, phaser, comp, drive, amp, chorus, delay, reverb, vol, monitor, recNode, drums, loops, noise, stream: null, src: null, layers: [], jobs: new Map() };
+  S = { c, worklets, master, tap, outMeter, split, chL, chR, trim, meter, tunerAn, meterL, meterR, gate, whammy, phaser, comp, drive, amp, chorus, delay, reverb, vol, monitor, recNode, drums, loops, noise, stream: null, src: null, layers: [], jobs: new Map() };
   if (recNode) {
     recNode.port.onmessage = (e) => {
       const cb = S.jobs.get(e.data.id);
@@ -342,7 +344,7 @@ function peakOf(an) {
 // niveaux crêtes : après le réglage d'entrée, et sur chaque entrée brute de la carte son
 export function readLevels() {
   if (!S || !S.src) return null;
-  return { main: peakOf(S.meter), l: peakOf(S.meterL), r: peakOf(S.meterR) };
+  return { main: peakOf(S.meter), l: peakOf(S.meterL), r: peakOf(S.meterR), out: peakOf(S.outMeter), state: S.c.state };
 }
 
 // Accordeur sur l'entrée de la carte son
