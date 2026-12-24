@@ -34,12 +34,21 @@ function InputPanel({ conn, setConn }) {
   const [gainDb, setGainDb] = useStored('studio-gain', 0);
   const [monitor, setMonitor] = useStored('studio-monitor', true);
   const [devices, setDevices] = useState([]);
+  const [outs, setOuts] = useState([]);
+  const [outId, setOutId] = useStored('studio-output', 'default');
+  const [outErr, setOutErr] = useState('');
   const [err, setErr] = useState('');
   const [lv, setLv] = useState({ main: 0, l: 0, r: 0 });
   const [clipped, setClipped] = useState(false);
 
   useEffect(() => { E.setInput({ channel, gain: 10 ** (gainDb / 20), monitor }); }, [channel, gainDb, monitor, conn]);
   useEffect(() => { if (conn) E.listInputs().then(setDevices).catch(() => {}); }, [!!conn]);
+  useEffect(() => { if (conn && E.canPickOutput()) E.listOutputs().then(setOuts).catch(() => {}); }, [!!conn]);
+  useEffect(() => {
+    if (!conn || !E.canPickOutput()) return;
+    setOutErr('');
+    E.setOutput(outId).catch(() => { setOutErr('Cette sortie n’est pas disponible : choisis-en une autre.'); });
+  }, [outId, !!conn]);
 
   useEffect(() => {
     if (!conn) return undefined;
@@ -147,6 +156,21 @@ function InputPanel({ conn, setConn }) {
           ? 'Trop fort : baisse le niveau ici ou le bouton « gain » de la carte son.'
           : 'Gratte fort : la barre doit monter dans le jaune sans toucher le rouge.'}
       </p>
+      <div className="out-box">
+        <div className="row">
+          {E.canPickOutput() && outs.length > 0 && (
+            <label className="field grow">Sortie du son (casque ou enceintes)
+              <select id="studio-output" value={outs.some((d) => d.deviceId === outId) ? outId : 'default'} onChange={(e) => setOutId(e.target.value)}>
+                {outs.map((d, i) => <option key={d.deviceId || i} value={d.deviceId}>{d.deviceId === 'default' ? 'Sortie par défaut de l’ordinateur' : d.label || 'Sortie ' + (i + 1)}</option>)}
+              </select>
+            </label>
+          )}
+          <button type="button" id="studio-test" onClick={() => E.testSound()}>🔊 Tester le son</button>
+        </div>
+        {outErr && <p className="warn small">{outErr}</p>}
+        <p className="muted small">Tu n’entends rien au test ? Choisis ta carte son dans « Sortie » et branche le casque dessus, puis remonte son bouton de volume (souvent « Phones » ou « Monitor »).</p>
+      </div>
+      {!monitor && <p className="warn small">« M’entendre dans le casque » est décoché : coche-le pour entendre ta guitare.</p>}
       <div className="row">
         <label className="toggle"><input type="checkbox" id="studio-monitor" checked={monitor} onChange={(e) => setMonitor(e.target.checked)} /> M’entendre dans le casque</label>
         {lat > 0 && <span className="muted small">Délai de sortie ≈ {lat} ms</span>}

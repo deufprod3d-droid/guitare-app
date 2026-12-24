@@ -817,3 +817,5 @@ button.foot[aria-pressed=true] { color: var(--acc); border-color: var(--acc); ba
   background: #0d0b12; color: #e9e2ff; border: 1px solid #0008; box-shadow: inset 0 2px 4px #000a; }
 .c-reverb .knob-art .tick { stroke: #fff; }
 .cp-name b { overflow-wrap: normal; white-space: nowrap; }
+.out-box { margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px dashed var(--line, #333); }
+.out-box .row { align-items: flex-end; }

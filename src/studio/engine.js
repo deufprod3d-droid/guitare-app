@@ -263,6 +263,35 @@ export async function listInputs() {
   return all.filter((d) => d.kind === 'audioinput');
 }
 
+// ---------- Sortie (casque, enceintes, carte son) ----------
+export const canPickOutput = () => typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype;
+export async function listOutputs() {
+  const all = await navigator.mediaDevices.enumerateDevices();
+  return all.filter((d) => d.kind === 'audiooutput');
+}
+export async function setOutput(deviceId) {
+  const c = ac();
+  if (!canPickOutput()) return false;
+  await c.setSinkId(deviceId === 'default' ? '' : deviceId);
+  return true;
+}
+// petit accord de test, joué directement sur la sortie (sans passer par la guitare)
+export async function testSound() {
+  const s = await ensure();
+  const c = s.c;
+  if (c.state !== 'running') await c.resume();
+  const t = c.currentTime + 0.05;
+  [196, 247, 294, 392].forEach((f, i) => {
+    const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t + i * 0.06);
+    g.gain.exponentialRampToValueAtTime(0.25, t + i * 0.06 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.06 + 1.2);
+    o.connect(g).connect(s.master);
+    o.start(t + i * 0.06); o.stop(t + i * 0.06 + 1.3);
+  });
+}
+
 export async function connectInput(deviceId) {
   const s = await ensure();
   disconnectInput();
