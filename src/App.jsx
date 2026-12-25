@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { TIMER0, elapsed, fmtClock, useStored } from './store.js';
 import Journal from './pages/Journal.jsx';
 import Path from './pages/Path.jsx';
+import Daily from './pages/Daily.jsx';
 import Tuner from './pages/Tuner.jsx';
 import Chords from './pages/Chords.jsx';
 import Rhythm from './pages/Rhythm.jsx';
@@ -20,6 +21,7 @@ import { AcousticArt, ElectricArt } from './components/GuitarArt.jsx';
 
 const TABS = [
   ['parcours', 'Parcours', Path],
+  ['seance', 'Ma séance', Daily],
   ['journal', 'Journal', Journal],
   ['accordeur', 'Accordeur', Tuner],
   ['accords', 'Accords', Chords],

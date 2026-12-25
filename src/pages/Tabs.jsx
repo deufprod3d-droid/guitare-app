@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { STRINGS, TUNING, noteName } from '../music.js';
-import { ac, pluck } from '../audio.js';
+import { pluck } from '../audio.js';
 import { useStored } from '../store.js';
-import TabView, { playEvent } from '../components/TabView.jsx';
+import TabView from '../components/TabView.jsx';
+import { Listen, usePlayer } from '../components/TabPlay.jsx';
 import MiniNeck from '../components/MiniNeck.jsx';
 import { Decode, Memo } from './TabsExtra.jsx';
 import { MELODIES, ev, parseTab, pitchesOf, where } from '../tabs.js';
-import { RIFFS, timeline } from '../riffs.js';
+import { RIFFS } from '../riffs.js';
 import { usePitch, Judge } from '../pitch.js';
 
 // ---------- Leçons ----------
@@ -89,53 +90,6 @@ const LESSONS = [
   },
 ];
 
-// joue une suite d'évènements ; renvoie de quoi suivre la position et arrêter
-function playAll(events, bpm, from = 0) {
-  const c = ac();
-  const eighth = 30 / bpm;
-  const { starts } = timeline({ events });
-  const t0 = c.currentTime + 0.1;
-  const base = starts[from] ?? 0;
-  const srcs = events.flatMap((e, i) => {
-    if (i < from) return [];
-    const notes = playEvent(e, t0 + (starts[i] - base) * eighth);
-    // un silence coupe la note qui le précède
-    if (events[i + 1] && !events[i + 1].n.length) notes.forEach((s) => s.stop(t0 + (starts[i + 1] - base) * eighth));
-    return notes;
-  });
-  return { t0, eighth, starts, base, srcs };
-}
-
-function usePlayer(events, bpm) {
-  const [pos, setPos] = useState(-1);
-  const run = useRef(null);
-  // cut : coupe aussi les notes déjà programmées (sinon la dernière finit de sonner)
-  function stop(cut = true) {
-    if (run.current) {
-      cancelAnimationFrame(run.current.raf);
-      if (cut) run.current.srcs.forEach((s) => { try { s.stop(); } catch { /* déjà finie */ } });
-    }
-    run.current = null;
-    setPos(-1);
-  }
-  function play(from = 0) {
-    stop();
-    const p = playAll(events, bpm, from);
-    const tick = () => {
-      const t = (ac().currentTime - p.t0) / p.eighth + p.base;
-      let k = -1;
-      for (let i = 0; i < p.starts.length; i++) if (p.starts[i] <= t) k = i;
-      const end = (p.starts.at(-1) ?? 0) + (events.at(-1)?.d ?? 0);
-      if (t > end) { stop(false); return; }
-      setPos(t < p.base ? -1 : k);
-      run.current.raf = requestAnimationFrame(tick);
-    };
-    run.current = { raf: requestAnimationFrame(tick), srcs: p.srcs };
-  }
-  useEffect(() => () => stop(), [events]);
-  return { pos, playing: pos >= 0 || !!run.current, play, stop };
-}
-
 function Quiz({ quiz, done, onDone }) {
   const [pick, setPick] = useState(null);
   useEffect(() => setPick(null), [quiz]);
@@ -212,25 +166,6 @@ function Learn({ fr }) {
           ? <button type="button" id="lesson-next" className="primary" onClick={() => { player.stop(); setHi(null); setI(i + 1); }}>Suivante →</button>
           : <button type="button" id="lesson-end" className="primary" onClick={goPlay}>Passer à la pratique →</button>}
       </div>
-    </div>
-  );
-}
-
-// ---------- Écoute de la guitare ----------
-function Listen({ pitch, heard, fr }) {
-  const label = { off: 'Écoute coupée', mic: 'J’écoute avec le micro', studio: 'J’écoute la guitare branchée (Studio)', error: 'Micro refusé' }[pitch.status];
-  return (
-    <div className="tabs-listen">
-      <span className={'tabs-led' + (pitch.status === 'mic' || pitch.status === 'studio' ? ' on' : '')} aria-hidden="true" />
-      <span>{label}</span>
-      {(pitch.status === 'mic' || pitch.status === 'studio')
-        ? <>
-          <b className="tabs-heard" aria-live="polite">{heard != null ? noteName(heard, fr) : '…'}</b>
-          <button type="button" onClick={pitch.stop}>Couper</button>
-        </>
-        : <button type="button" id="listen-start" className="primary" onClick={pitch.start}>🎤 Écouter ma guitare</button>}
-      {pitch.status === 'error' && <p className="warn small">Autorise le micro (cadenas à gauche de l’adresse), ou branche ta guitare dans l’onglet Studio.</p>}
-      {pitch.status === 'off' && <p className="muted small">Guitare électrique : branche-la d’abord dans l’onglet Studio, l’app l’écoutera directement. Acoustique : le micro de l’ordinateur suffit.</p>}
     </div>
   );
 }

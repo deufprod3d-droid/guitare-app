@@ -30,6 +30,7 @@ Les données (progression, chansons, journal) restent dans le navigateur de chaq
 ## Sections
 
 - **Parcours** : 19 leçons en 5 étapes, progression enregistrée dans le navigateur.
+- **Ma séance** : 10 minutes guidées (accorder, échauffement, accord, mélodie), écoute de la guitare, ressenti à chaque étape ; le programme avance, répète ou revient en arrière selon les réponses, et la séance s'ajoute au journal.
 - **Journal** : chrono de séance (continue entre les onglets), objectif quotidien, jours d'affilée, calendrier sur 16 semaines, historique des séances et progression au défi 1 minute.
 - **Accordeur** : notes de référence (clic sur les mécaniques) et accordeur au micro.
 - **Accords** : 20 accords avec diagramme et son.
@@ -45,6 +46,7 @@ Les données (progression, chansons, journal) restent dans le navigateur de chaq
 
 - `src/music.js` : données (cordes, accords, rythmes, grilles, gammes, leçons)
 - `src/components/GuitarArt.jsx`, `GuitarHero.jsx` : dessins des guitares et photo personnelle (gardée dans le navigateur)
+- `src/session.js` : programme de la séance du jour et règles de progression
 - `src/riffs.js` : riffs en tablature
 - `src/songs.js` : lecture des grilles, noms d'accords, transposition, chansons d'exemple
 - `src/store.js` : état partagé enregistré dans le navigateur, dates locales, chrono

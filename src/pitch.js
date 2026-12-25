@@ -77,6 +77,17 @@ export function usePitch(onFrame) {
   return { status, start, stop };
 }
 
+// Garde l'écoute active d'une étape à l'autre : keep.current = true tant qu'on ne l'a pas coupée
+export function useKeepListening(listen, keep) {
+  const was = useRef(false);
+  const on = listen.status === 'mic' || listen.status === 'studio';
+  useEffect(() => { if (keep?.current) listen.start(); }, []);
+  useEffect(() => {
+    if (keep && on !== was.current) keep.current = on;
+    was.current = on;
+  }, [on]);
+}
+
 // Juge : dit quand la bonne note est jouée, ou une mauvaise.
 // Une même note rejouée doit être regrattée (attaque ou silence) pour compter.
 export class Judge {

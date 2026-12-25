@@ -922,3 +922,57 @@ section > .seg { margin-bottom: 14px; max-width: 100%; flex-wrap: wrap; }
 .letters button { border-radius: 12px; padding: 8px 2px; }
 .letters b { display: block; font: 800 22px var(--disp); color: var(--acc); }
 .letters span { font-size: 12px; color: var(--mut); }
+
+/* ---------- Ma séance du jour ---------- */
+.daily-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; background: var(--acc); color: var(--acc-ink); border-radius: 20px; padding: clamp(18px, 3vw, 30px); margin-bottom: 28px; }
+.daily-card p { margin: 8px 0 0; font-weight: 500; }
+.daily-card.done { background: var(--panel); color: var(--ink); border: 1px solid var(--line); }
+.daily-go { flex: none; background: var(--acc-ink); color: #fff; text-decoration: none; font-weight: 700; font-size: 18px; border-radius: 999px; padding: 14px 28px; }
+.daily-card.done .daily-go { background: var(--panel2); font-size: 16px; }
+.daily { scroll-margin-top: 16px; }
+.daily-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.daily-list li { display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: start; }
+.daily-list i { font: 800 16px/36px var(--disp); text-align: center; width: 36px; height: 36px; border-radius: 50%; background: var(--panel2); }
+.daily-list li.ok i { background: #2f7d45; color: #fff; }
+.daily-list b { font-size: 18px; }
+.daily-list p { margin: 2px 0 0; color: #d6cfc4; }
+.daily-report h3 { font-size: 26px; margin-bottom: 18px; }
+.daily-steps { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.daily-steps li { border-top: 5px solid var(--line); padding-top: 8px; font-size: 14px; color: var(--mut); overflow-wrap: anywhere; }
+.daily-steps li.ok { border-color: #3fae5f; }
+.daily-steps li.cur { border-color: var(--acc); color: var(--ink); font-weight: 700; }
+.step-clock { max-width: 420px; margin-bottom: 14px; }
+.tune-strings { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-width: 620px; }
+.tune-strings button { border-radius: 14px; padding: 10px 2px; }
+.tune-strings b { display: block; font: 800 24px var(--disp); }
+.tune-strings span { font-size: 12px; }
+.tune-strings button.ok { border-color: #3fae5f; }
+.tune-strings button.ok b { color: #3fae5f; }
+.tune-strings button[aria-pressed=true].ok b { color: #1f6b38; }
+.tune-meter { position: relative; height: 26px; max-width: 620px; margin-top: 16px; border-radius: 99px; background: var(--bg); }
+.tune-meter em { position: absolute; left: calc(50% - 12px); width: 24px; top: 0; bottom: 0; background: #2f7d4588; }
+.tune-meter i { position: absolute; top: 3px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--acc); transition: left .1s linear; }
+.tune-meter i.ok { background: #3fae5f; }
+.daily-chords { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin: 14px 0; }
+.daily-chords figure { margin: 0; padding: 12px; text-align: center; border: 2px solid transparent; border-radius: 16px; background: var(--bg); }
+.daily-chords figure.now { border-color: var(--acc); }
+.daily-chords figcaption { margin: 4px 0 10px; }
+.daily-chords figcaption b { font: 800 22px var(--disp); }
+.daily-tips { flex: 1 1 240px; max-width: 52ch; }
+.daily-count { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 14px; }
+.daily .chord-listen { background: none; border: 0; padding: 0; margin: 0; }
+.daily-foot { margin-top: 18px; }
+.daily-rate { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.daily-rate b { flex-basis: 100%; }
+.daily-rate button { padding: 12px 24px; }
+@media (max-width: 600px) { .daily-rate button { flex: 1 1 0; padding: 12px 8px; } .daily-go { width: 100%; text-align: center; } }
+@media (max-width: 600px) {
+  .daily-steps { gap: 6px; }
+  .daily-steps li { font-size: 12px; overflow-wrap: normal; }
+  .daily-chords { gap: 10px; }
+  .daily-chords figure { flex: 1 1 calc(50% - 5px); max-width: calc(50% - 5px); padding: 8px 4px; }
+  .daily-tips { flex-basis: 100%; }
+  .daily-chords figure .diagram { margin: 0 auto; }
+  .daily-chords figcaption .muted { display: block; font-size: 13px; }
+  .daily-chords figure button { padding: 8px 12px; font-size: 14px; }
+}

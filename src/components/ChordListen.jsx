@@ -1,22 +1,38 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { STRINGS } from '../music.js';
+import { useKeepListening } from '../pitch.js';
 import { useChordListen, analyse, chordLabel, chordFr } from '../chords-listen.js';
 
 // Écoute l'accord joué ; vérifie l'accord visé corde par corde
-export default function ChordListen({ target, setTarget, fr, api }) {
+// onHit : appelé une fois par coup de médiator quand c'est le bon accord
+export default function ChordListen({ target, setTarget, fr, api, onHit, keep }) {
   const [res, setRes] = useState(null);
-  const st = useRef({ acc: null, prev: 0, at: 0, n: 0 });
+  const st = useRef({ acc: null, prev: 0, at: 0, n: 0, hold: false, hit: false });
+  // nouvel accord à vérifier : on oublie celui qui résonne encore et on attend un nouveau coup
+  useEffect(() => { Object.assign(st.current, { acc: null, n: 0, hold: true, hit: false, old: res, until: Date.now() + 2500 }); setRes(null); }, [target]);
   const listen = useChordListen(({ rms, e }) => {
     const k = st.current;
     const now = Date.now();
+    if (k.hold) {
+      const strum = rms > 0.004 && rms > k.prev * 1.4;
+      if (!strum && rms > 0.004) { k.prev = rms; return; }
+      k.hold = false;
+    }
     if (e && rms > 0.004) {
       // nouveau coup de médiator : on repart de zéro
-      if (rms > k.prev * 1.8 || !k.acc) { k.acc = Float32Array.from(e); k.n = 1; }
+      if (rms > k.prev * 1.8 || !k.acc) { k.acc = Float32Array.from(e); k.n = 1; k.hit = false; }
       else { for (let i = 0; i < e.length; i++) k.acc[i] = k.acc[i] * 0.6 + e[i] * 0.4; k.n++; }
       k.prev = rms;
       if (k.n >= 2) {
         const r = analyse(k.acc, target);
-        if (r && r.score > 0.72) { setRes(r); k.at = now; }
+        // l'accord d'avant peut résonner un peu : ce n'est pas une erreur
+        const tail = r && !r.same && k.old && now < k.until && r.root === k.old.root && r.type === k.old.type;
+        if (r && !tail && r.score > 0.72) {
+          setRes(r);
+          k.at = now;
+          // on laisse passer l'attaque avant de valider
+          if (r.same && k.n >= 4 && !k.hit) { k.hit = true; onHit?.(); }
+        }
       }
     } else {
       k.prev = rms;
@@ -24,6 +40,7 @@ export default function ChordListen({ target, setTarget, fr, api }) {
       if (now - k.at > 3000) setRes(null);
     }
   });
+  useKeepListening(listen, keep);
   if (api) api.current = listen;
   const on = listen.status === 'mic' || listen.status === 'studio';
   const ok = res && target && res.same;
@@ -48,7 +65,7 @@ export default function ChordListen({ target, setTarget, fr, api }) {
             <div className="cl-target">
               <div className="row between">
                 <span>Accord à vérifier : <b>{target.name}</b> <span className="muted">({target.fr})</span></span>
-                <button type="button" onClick={() => setTarget(null)}>Retirer</button>
+                {setTarget && <button type="button" onClick={() => setTarget(null)}>Retirer</button>}
               </div>
               {res && (
                 <p id="chord-verdict" className={ok ? 'good-txt' : 'warn'}>
