@@ -13,6 +13,7 @@ import Songs from './pages/Songs.jsx';
 import Ear from './pages/Ear.jsx';
 import Install from './Install.jsx';
 import Riffs from './pages/Riffs.jsx';
+import Tabs from './pages/Tabs.jsx';
 import { GUITARS } from './music.js';
 import { setVoice } from './audio.js';
 import { AcousticArt, ElectricArt } from './components/GuitarArt.jsx';
@@ -24,6 +25,7 @@ const TABS = [
   ['accords', 'Accords', Chords],
   ['rythme', 'Rythme', Rhythm],
   ['studio', 'Studio', Studio],
+  ['tabs', 'Tablatures', Tabs],
   ['riffs', 'Riffs', Riffs],
   ['exercices', 'Exercices', Trainer],
   ['oreille', 'Oreille', Ear],

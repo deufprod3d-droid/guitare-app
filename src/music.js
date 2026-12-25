@@ -144,6 +144,8 @@ export const STAGES_ELEC = [
       text: 'Une mesure par accord. Glisse la main sans lâcher la forme : seuls le bras et la position changent.' },
   ] },
   { name: 'Riffs et technique', lessons: [
+    { id: 'el-readtab', title: 'Lire une tablature', tab: 'tabs',
+      text: 'Sept petites leçons pour comprendre une tab : les lignes, les chiffres, les accords et les petites lettres. Puis joue « Au clair de la lune » : l’app écoute ta guitare branchée et attend chaque bonne note.' },
     { id: 'el-riff1', title: 'Premier riff sur une corde', tab: 'riffs',
       text: 'Lis la tablature : chaque ligne est une corde (Mi grave en bas), chaque chiffre une case. Commence à 50 % de la vitesse.' },
     { id: 'el-alt', title: 'Le médiator alterné', tab: 'riffs',
@@ -181,6 +183,10 @@ export const STAGES = [
       text: 'Fixe-toi un objectif court, 10 à 15 minutes par jour, et lance le chrono du journal à chaque séance. La régularité compte plus que la durée.' },
     { id: 'read', title: 'Lire un diagramme d’accord', tab: 'accords', chords: ['Em'],
       text: 'Lignes verticales = cordes (Mi grave à gauche), horizontales = frettes. Un rond = un doigt (1 index, 2 majeur, 3 annulaire, 4 auriculaire), o = corde à vide, × = corde à ne pas jouer.' },
+  ] },
+  { name: 'Premières mélodies', lessons: [
+    { id: 'readtab', title: 'Lire une tablature', tab: 'tabs',
+      text: 'Sept petites leçons pour comprendre une tab, puis joue « Au clair de la lune » et « Frère Jacques » note par note : l’app t’écoute avec le micro et attend chaque bonne note.' },
   ] },
   { name: 'Premiers accords', lessons: [
     { id: 'em-am', title: 'Mi mineur et La mineur', tab: 'accords', chords: ['Em', 'Am'],

@@ -54,6 +54,10 @@ Les données (progression, chansons, journal) restent dans le navigateur de chaq
 - `src/pages/` : une page par onglet
 - `src/components/ChordDiagram.jsx` : diagramme d'accord en SVG
 
+## Tablatures
+
+Onglet pour apprendre à lire une tab : 7 leçons avec exemple à écouter et question, un exercice « note par note » et un mode « suivre une tab » où l'app écoute la guitare (micro, ou entrée du Studio) et attend chaque bonne note. Mélodies du domaine public (Au clair de la lune, Frère Jacques, Ode à la joie, Jingle Bells, Douce nuit). On peut aussi coller une tab texte trouvée sur Internet : elle est redessinée, jouée et utilisable dans l'exercice.
+
 ## Crédits
 
 IR de baffles (`public/ir`) : Darwin's Cat, [darwinscat.com](https://darwinscat.com/audio-tools/guitar-cab-builder), licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Les 69 IR de l'archive v1.1 (48 kHz), reprises sans modification sous leur nom d'origine (voir `public/ir/LICENSE.txt`).

@@ -1,67 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { TUNING, STRINGS } from '../music.js';
-import { click, pluck, useMetronome } from '../audio.js';
+import { useEffect, useMemo } from 'react';
+import { click, useMetronome } from '../audio.js';
+import TabView, { playEvent } from '../components/TabView.jsx';
 import { useStored } from '../store.js';
 import { RIFFS, timeline } from '../riffs.js';
 
-const W = 38;      // largeur d'une croche
-const X0 = 44;     // marge des noms de cordes
-const Y0 = 40;     // première corde (Mi aigu)
-const GAP = 24;    // écart entre cordes
-const yOf = (s) => Y0 + (5 - s) * GAP; // Mi aigu en haut, comme une vraie tablature
 const COUNT_IN = 8;
-
-function playEvent(e, t) {
-  const vol = e.t ? 0.32 : 0.45;
-  e.n.forEach(([s, f], i) => pluck(TUNING[s] + f, t + i * 0.006, e.n.length > 1 ? vol * 0.75 : vol, e.pm ? 0.18 : 0));
-}
-
-function Tab({ riff, cur, fr }) {
-  const { starts, total } = useMemo(() => timeline(riff), [riff]);
-  const width = X0 + total * W + 20;
-  const wrap = useRef(null);
-  // Garde la note jouée visible
-  useEffect(() => {
-    if (cur < 0 || !wrap.current) return;
-    const x = X0 + starts[cur] * W;
-    const el = wrap.current;
-    if (x < el.scrollLeft + 40 || x > el.scrollLeft + el.clientWidth - 80) el.scrollTo({ left: Math.max(0, x - 120), behavior: 'smooth' });
-  }, [cur, starts]);
-
-  return (
-    <div className="scroll tab-wrap" ref={wrap}>
-      <svg className="tab" viewBox={`0 0 ${width} ${Y0 + 5 * GAP + 34}`} style={{ width, minWidth: width }} role="img"
-        aria-label={`Tablature : ${riff.name}`}>
-        {Array.from({ length: Math.floor(total / 8) + 1 }, (_, b) => (
-          <line key={'b' + b} x1={X0 + b * 8 * W} x2={X0 + b * 8 * W} y1={yOf(5)} y2={yOf(0)} className="tab-bar" />
-        ))}
-        {STRINGS.map((s, i) => (
-          <g key={i}>
-            <line x1={X0} x2={X0 + total * W} y1={yOf(i)} y2={yOf(i)} className="tab-line" />
-            <text x={X0 - 14} y={yOf(i) + 5} className="tab-str">{i === 5 ? (fr ? 'mi' : 'e') : fr ? s.fr : s.en}</text>
-          </g>
-        ))}
-        {riff.events.map((e, k) => {
-          const x = X0 + starts[k] * W + W / 2;
-          const on = k === cur;
-          return (
-            <g key={k} className={'tab-ev' + (on ? ' on' : '')} onClick={() => playEvent(e, 0)}>
-              {on && <rect x={x - W / 2 + 2} y={yOf(5) - 14} width={W * e.d - 4} height={5 * GAP + 28} rx="8" className="tab-now" />}
-              {e.pm && <text x={x} y={Y0 - 18} className="tab-tech">PM</text>}
-              {e.t && <text x={x} y={Y0 - 18} className="tab-tech">{e.t}</text>}
-              {e.n.map(([s, f]) => (
-                <g key={s}>
-                  <rect x={x - 12} y={yOf(s) - 11} width="24" height="22" rx="5" className="tab-bg" />
-                  <text x={x} y={yOf(s) + 6} className="tab-fret">{f}</text>
-                </g>
-              ))}
-            </g>
-          );
-        })}
-      </svg>
-    </div>
-  );
-}
 
 export default function Riffs({ fr }) {
   const [rid, setRid] = useStored('riff-current', RIFFS[0].id);
@@ -111,7 +54,7 @@ export default function Riffs({ fr }) {
           <h3 className="song-title">{riff.name}</h3>
           <p className="muted">{counting ? 'Décompte…' : riff.tip}</p>
         </div>
-        <Tab riff={riff} cur={cur} fr={fr} />
+        <TabView events={riff.events} cur={cur} fr={fr} label={`Tablature : ${riff.name}`} />
         <div className="row riff-ctl">
           <button type="button" id="riff-play" className="primary big" onClick={metro.toggle}>{metro.running ? 'Arrêter' : 'Jouer'}</button>
           <label className="field riff-speed">Vitesse : {speed} % ({bpm} BPM)

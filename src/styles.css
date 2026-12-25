@@ -820,3 +820,40 @@ button.foot[aria-pressed=true] { color: var(--acc); border-color: var(--acc); ba
 .out-box { margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px dashed var(--line, #333); }
 .out-box .row { align-items: flex-end; }
 .out-meter { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--muted, #999); }
+.tab-ev.ok .tab-bg { fill: #2f7d45; }
+.tab-ev.ok .tab-fret { fill: #fff; }
+.tab-ev.bad .tab-bg { fill: #a83228; }
+.tab-ev.bad .tab-fret { fill: #fff; }
+.tab-hit { fill: transparent; }
+.tab-string.click { cursor: pointer; }
+.tab-string.click:hover .tab-line { stroke: var(--acc); }
+.tab-string.hi .tab-line { stroke: var(--acc); stroke-width: 3; }
+.tab-string.hi .tab-str { fill: var(--acc); }
+
+/* ---------- Tablatures ---------- */
+.tabs-learn h3 { margin: 8px 0 4px; }
+.tabs-learn > p, .tabs-play > p, .tabs-paste > p { max-width: 70ch; }
+.tabs-dots { display: flex; gap: 6px; }
+.tabs-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.tabs-dots i.ok { background: #3fae5f; }
+.tabs-dots i.cur { outline: 2px solid var(--acc); outline-offset: 2px; }
+.tabs-quiz { margin: 14px 0; padding: 14px; border-radius: 14px; background: var(--bg); }
+.tabs-quiz p { margin: 0 0 10px; }
+.tabs-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs-opts button { text-align: left; white-space: normal; }
+.tabs-opts button.good { border-color: #3fae5f; background: #173a23; color: #c9f5d5; }
+.tabs-opts button.bad { border-color: #c0453a; background: #3a1714; color: #ffd2cc; }
+.good-txt { color: #6fdc8c; font-weight: 600; }
+.tabs-listen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--bg); margin-bottom: 14px; }
+.tabs-listen p { flex-basis: 100%; margin: 0; }
+.tabs-led { width: 12px; height: 12px; border-radius: 50%; background: #444; }
+.tabs-led.on { background: #3fae5f; box-shadow: 0 0 10px #3fae5f; }
+.tabs-heard { font: 800 22px var(--disp); min-width: 3ch; color: var(--acc); }
+.tabs-ask { font-weight: 600; margin: 14px 0 6px; }
+.tabs-answer { padding: 10px 14px; border-radius: 12px; background: var(--bg); }
+.tabs-score { font-variant-numeric: tabular-nums; color: var(--mut); }
+.tabs-done { font-size: 18px; }
+.tabs-play .seg, .tabs-learn .row, .tabs-play .row { margin-top: 10px; }
+.tabs-paste textarea { width: 100%; font: 14px/1.35 ui-monospace, 'Cascadia Mono', Consolas, monospace; background: var(--bg); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 12px; padding: 12px; resize: vertical; white-space: pre; overflow-x: auto; }
+section > .seg { margin-bottom: 14px; max-width: 100%; flex-wrap: wrap; }
