@@ -121,6 +121,7 @@ export function pluck(midi, when = 0, vol = 0.5, dur = 0) {
     g.connect(out);
     s.start(t);
   }
+  return s; // permet d'arrêter une note déjà programmée
 }
 
 // Gratte un accord (vers le bas = grave → aigu)

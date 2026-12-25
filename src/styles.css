@@ -417,7 +417,7 @@ input[type=number] { width: 8em; }
 .tab-fret { fill: var(--ink); font: 800 17px var(--disp); text-anchor: middle; }
 .tab-tech { fill: var(--mut); font: 600 13px Inter, sans-serif; text-anchor: middle; }
 .tab-ev { cursor: pointer; }
-.tab-now { fill: var(--acc); }
+.tab-now { fill: var(--acc); fill-opacity: .24; }
 .tab-ev.on .tab-bg { fill: var(--acc); }
 .tab-ev.on .tab-fret { fill: var(--acc-ink); }
 .riff-ctl { margin: 0; }
@@ -879,3 +879,46 @@ section > .seg { margin-bottom: 14px; max-width: 100%; flex-wrap: wrap; }
 .cl-strings .miss, .cl-strings .bad { color: #ffc2b8; }
 .chord-card.target { outline: 2px solid var(--acc); outline-offset: 2px; }
 @media (max-width: 640px) { .cl-body { grid-template-columns: 1fr; } .cl-heard b { font-size: 44px; } }
+
+/* ---------- Tablatures : manche, durées, aide-mémoire ---------- */
+.tab-wrap + .neck-wrap { margin-top: 10px; }
+.neck-wrap { background: var(--bg); border-radius: 14px; padding: 6px 0; }
+.neck { display: block; height: auto; }
+.neck-board { fill: #1d1712; }
+.neck-fret { stroke: #6b665e; stroke-width: 2; }
+.neck-nut { stroke: var(--ink); stroke-width: 6; }
+.neck-str { stroke: #b9b1a4; }
+.neck-ghost { fill: #6b665e; }
+.neck-dot { fill: var(--acc); }
+.neck-dot.open { fill: var(--bg); stroke: var(--acc); stroke-width: 2.5; }
+.neck-num { fill: var(--acc-ink); font: 800 14px var(--disp); text-anchor: middle; }
+.neck-num.open { fill: var(--ink); }
+.neck-x { fill: var(--mut); font: 700 20px Inter, sans-serif; text-anchor: middle; }
+.neck-hit { fill: transparent; cursor: pointer; }
+.neck-hit:hover { fill: #ff5b3a33; }
+.neck-hit:focus-visible { outline: none; fill: #ff5b3a33; stroke: var(--acc); stroke-width: 2; }
+.neck-cap { margin: 14px 0 8px; }
+.tab-dur ellipse, .tab-dur circle { fill: var(--ink); }
+.tab-dur ellipse.hollow { fill: none; stroke: var(--ink); stroke-width: 2; }
+.tab-dur line, .tab-dur path { stroke: var(--ink); stroke-width: 1.8; fill: none; }
+.tab-count { fill: #6b665e; font: 500 12px Inter, sans-serif; text-anchor: middle; }
+.tab-count.hit { fill: var(--acc); font-weight: 800; }
+.tabs-memo h3 { margin: 28px 0 10px; }
+.tabs-memo h3:first-child { margin-top: 0; }
+.method { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.signs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 10px; }
+.signs li { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+.signs li.on { border-color: var(--acc); }
+.signs code { font: 800 18px/1.15 ui-monospace, 'Cascadia Mono', Consolas, monospace; color: var(--acc); text-align: center; white-space: pre-line; }
+.signs p { margin: 2px 0 0; font-size: 14px; color: var(--mut); }
+.signs button { width: 44px; padding: 0; }
+.faq { display: grid; gap: 8px; }
+.faq details { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+.faq summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+.faq p { margin: 0 0 14px; max-width: 70ch; color: #d6cfc4; }
+.tab-dur rect { fill: var(--ink); }
+.signs.formats li { grid-template-columns: 1fr; align-items: start; }
+.letters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-width: 560px; }
+.letters button { border-radius: 12px; padding: 8px 2px; }
+.letters b { display: block; font: 800 22px var(--disp); color: var(--acc); }
+.letters span { font-size: 12px; color: var(--mut); }

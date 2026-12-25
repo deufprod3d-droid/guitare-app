@@ -1,6 +1,9 @@
 // Tablatures pour apprendre à lire : mélodies du domaine public et lecture des tabs texte.
 // Évènement : n = [[corde, case], ...] (corde 0 = Mi grave), d = durée en croches.
-import { TUNING } from './music.js';
+import { STRINGS, TUNING } from './music.js';
+
+export const ev = (n, d = 2, extra = {}) => ({ n, d, ...extra });
+export const where = (s, f) => `corde de ${STRINGS[s].label} (n° ${STRINGS[s].n}), case ${f === 0 ? '0 : à vide' : f}`;
 
 // position simple (cordes graves, cases 0 à 3) pour chaque hauteur
 const POS = {

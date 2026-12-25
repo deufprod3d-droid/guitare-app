@@ -60,7 +60,7 @@ Dans l'onglet Accords, l'app écoute (micro, ou entrée du Studio) et nomme l'ac
 
 ## Tablatures
 
-Onglet pour apprendre à lire une tab : 7 leçons avec exemple à écouter et question, un exercice « note par note » et un mode « suivre une tab » où l'app écoute la guitare (micro, ou entrée du Studio) et attend chaque bonne note. Mélodies du domaine public (Au clair de la lune, Frère Jacques, Ode à la joie, Jingle Bells, Douce nuit). On peut aussi coller une tab texte trouvée sur Internet : elle est redessinée, jouée et utilisable dans l'exercice.
+Onglet pour apprendre à lire une tab : 12 leçons (6 essentielles) avec exemple à écouter, manche dessiné et question, un exercice « décoder » sans guitare, un exercice « note par note » et un mode « suivre une tab » où l'app écoute la guitare (micro, ou entrée du Studio) et attend chaque bonne note. Mélodies du domaine public (Au clair de la lune, Frère Jacques, Ode à la joie, Jingle Bells, Douce nuit). On peut aussi coller une tab texte trouvée sur Internet : elle est redessinée, jouée et utilisable dans l'exercice. Un aide-mémoire rassemble les signes, les lettres des cordes et les questions fréquentes.
 
 ## Crédits
 

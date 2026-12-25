@@ -3,14 +3,15 @@ import { STRINGS, TUNING, noteName } from '../music.js';
 import { ac, pluck } from '../audio.js';
 import { useStored } from '../store.js';
 import TabView, { playEvent } from '../components/TabView.jsx';
-import { MELODIES, parseTab, pitchesOf } from '../tabs.js';
+import MiniNeck from '../components/MiniNeck.jsx';
+import { Decode, Memo } from './TabsExtra.jsx';
+import { MELODIES, ev, parseTab, pitchesOf, where } from '../tabs.js';
 import { RIFFS, timeline } from '../riffs.js';
 import { usePitch, Judge } from '../pitch.js';
 
-const ev = (n, d = 2, extra = {}) => ({ n, d, ...extra });
-const where = (s, f) => `corde de ${STRINGS[s].label} (n° ${STRINGS[s].n}), case ${f === 0 ? '0 : à vide' : f}`;
-
 // ---------- Leçons ----------
+// Les 6 premières suffisent pour jouer ; les autres peuvent attendre.
+const ESSENTIAL = 6;
 const LESSONS = [
   {
     id: 'lignes', title: 'Les 6 lignes = les 6 cordes',
@@ -18,6 +19,13 @@ const LESSONS = [
     events: [0, 1, 2, 3, 4, 5].map((s) => ev([[s, 0]])),
     strings: true,
     quiz: { q: 'Un chiffre est écrit sur la ligne du bas. Sur quelle corde le joues-tu ?', options: ['Mi grave, la plus grosse', 'Mi aigu, la plus fine', 'La corde de Sol'], a: 0 },
+  },
+  {
+    id: 'noms', title: 'Les lettres : E A D G B e',
+    text: 'À gauche de la tab, chaque ligne porte une lettre : c’est le nom anglais de la corde. De la plus grosse à la plus fine : E = Mi, A = La, D = Ré, G = Sol, B = Si, e = Mi. Le grand E est la grosse corde, le petit e la corde fine. Attention au piège : B veut dire Si, pas Do. Touche une ligne pour l’entendre.',
+    events: [0, 1, 2, 3, 4, 5].map((s) => ev([[s, 0]])),
+    strings: true,
+    quiz: { q: 'La ligne marquée A, c’est quelle corde ?', options: ['La corde de La', 'La corde de Mi', 'La corde de Si'], a: 0 },
   },
   {
     id: 'cases', title: 'Le chiffre = la case',
@@ -32,28 +40,52 @@ const LESSONS = [
     quiz: { q: 'Dans quel ordre joues-tu les chiffres ?', options: ['De gauche à droite', 'De haut en bas', 'De droite à gauche'], a: 0 },
   },
   {
+    id: 'methode', title: 'La méthode : corde, case, suivante',
+    text: 'Devant chaque chiffre, pose-toi toujours les questions dans le même ordre. 1 : sur quelle ligne est-il ? C’est la corde. 2 : quel est le chiffre ? C’est la case. 3 : joue, puis passe au chiffre de droite. Lis d’abord toute la ligne sans jouer, puis joue très lentement. Touche les notes une par une et vérifie sur le manche.',
+    events: [[1, 3], [2, 0], [2, 2], [3, 0], [2, 2], [2, 0], [1, 3]].map((p) => ev([p])),
+    quiz: { q: 'Que cherches-tu en premier devant un chiffre ?', options: ['La corde, donc la ligne', 'Le nom de la note', 'La vitesse du morceau'], a: 0 },
+  },
+  {
     id: 'accord', title: 'Chiffres empilés = en même temps',
     text: 'Quand plusieurs chiffres sont l’un au-dessus de l’autre, tu les grattes ensemble : c’est un accord. Ici : Mi mineur, puis le power chord E5, puis Mi mineur joué note par note (arpège).',
     events: [ev([[0, 0], [1, 2], [2, 2], [3, 0], [4, 0], [5, 0]], 4), ev([[0, 0], [1, 2]], 4), ...[[0, 0], [1, 2], [2, 2], [3, 0], [4, 0], [5, 0]].map((p) => ev([p], 1)), ev([[3, 0]], 1), ev([[2, 2]], 1)],
     quiz: { q: 'Des chiffres alignés à la verticale, ça veut dire…', options: ['Je les joue en même temps', 'Je les joue de haut en bas', 'Je choisis l’un des deux'], a: 0 },
   },
   {
-    id: 'techniques', title: 'Les petites lettres',
-    text: 'h = hammer-on : gratte la 1ʳᵉ note, puis frappe la suivante avec un doigt sans regratter. p = pull-off : retire le doigt en accrochant la corde. / et \\ = glisser vers le haut ou le bas du manche. b = bend : tire la corde pour monter la note. ~ = vibrato. x = note étouffée (un « tchk »). PM = palm mute : tranchant de la main posé près du chevalet.',
-    events: [ev([[3, 5]], 1), ev([[3, 7]], 1, { t: 'h' }), ev([[3, 5]], 2, { t: 'p' }), ev([[2, 5]], 1), ev([[2, 7]], 3, { t: '/' }), ev([[4, 8]], 2), ev([[4, 10]], 2, { t: 'b' }), ev([[5, 5]], 4, { t: '~' }), ev([[0, 'x'], [1, 'x'], [2, 'x']], 1), ev([[0, 0]], 1, { pm: 1 }), ev([[0, 0]], 1, { pm: 1 })],
-    quiz: { q: 'Que veut dire « 5h7 » ?', options: ['Je gratte la case 5, puis je frappe la case 7 sans regratter', 'Je gratte la case 5, puis je regratte la case 7', 'Je glisse de la case 5 à la case 7'], a: 0 },
-  },
-  {
-    id: 'rythme', title: 'Et le rythme ?',
-    text: 'La plupart des tabs trouvées sur Internet ne disent pas combien de temps dure chaque note : l’espace entre les chiffres donne seulement une idée. Les barres verticales séparent les mesures. Écoute toujours le morceau original pour le rythme. Dans l’app, plus un chiffre est suivi d’espace, plus la note dure.',
-    events: MELODIES[1].events.slice(0, 12),
-    quiz: { q: 'Comment connaître le rythme d’une tab trouvée sur Internet ?', options: ['En écoutant le morceau', 'En comptant les tirets', 'Toutes les notes durent pareil'], a: 0 },
-  },
-  {
     id: 'doigts', title: 'Quel doigt utiliser ?',
     text: 'La tab dit où jouer, pas avec quel doigt. Règle simple : un doigt par case. Entre les cases 1 et 4 : index en 1, majeur en 2, annulaire en 3, auriculaire en 4. Pour les cases 5 à 8, décale toute la main : l’index va en 5.',
     events: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 1], [1, 2], [1, 3], [1, 4], [0, 5], [0, 6], [0, 7], [0, 8]].map((p) => ev([p], 1)),
     quiz: { q: 'Des notes en cases 5, 6, 7 et 8 : où va l’index ?', options: ['Case 5', 'Case 1', 'Case 8'], a: 0 },
+  },
+  {
+    id: 'manche', title: 'Du manche à la tab',
+    text: 'Tu verras souvent des dessins de manche avec des points, surtout pour les gammes. La tab dit la même chose, mais dans l’ordre où il faut jouer. Voici le début de la gamme pentatonique de La : les points gris montrent toutes les notes, le point coloré celle que tu joues.',
+    events: [[0, 5], [0, 8], [1, 5], [1, 7], [2, 5], [2, 7], [3, 5], [3, 7]].map((p) => ev([p])),
+    quiz: { q: 'Qu’est-ce que la tab dit de plus qu’un dessin de manche ?', options: ['L’ordre des notes', 'Le nom des notes', 'La marque de la guitare'], a: 0 },
+  },
+  {
+    id: 'rythme', title: 'Et le rythme ?',
+    text: 'La plupart des tabs trouvées sur Internet ne disent pas combien de temps dure chaque note : l’espace entre les chiffres donne seulement une idée. Les barres verticales séparent les mesures. Écoute toujours le morceau original pour le rythme. Dans l’app, plus un chiffre est suivi d’espace, plus la note dure, et la durée est dessinée sous les cordes.',
+    events: MELODIES[1].events.slice(0, 11), rhythm: true,
+    quiz: { q: 'Comment connaître le rythme d’une tab trouvée sur Internet ?', options: ['En écoutant le morceau', 'En comptant les tirets', 'Toutes les notes durent pareil'], a: 0 },
+  },
+  {
+    id: 'compter', title: 'Compter les durées',
+    text: 'Certaines tabs dessinent la durée sous les cordes. Compte à voix haute « 1 et 2 et 3 et 4 et ». Un rond vide sans barre (ronde) dure 4 temps. Un rond vide avec une barre (blanche) dure 2 temps. Un rond plein avec une barre (noire) dure 1 temps. Avec un petit crochet en plus (croche), il dure un demi-temps. Écoute : quatre mesures, de plus en plus serrées.',
+    events: [[8, 1], [4, 2], [2, 4], [1, 8]].flatMap(([d, n]) => Array.from({ length: n }, () => ev([[2, 0]], d))), rhythm: true,
+    quiz: { q: 'Combien de croches dans une noire ?', options: ['2', '4', '1'], a: 0 },
+  },
+  {
+    id: 'silences', title: 'Les silences',
+    text: 'Le rythme, c’est aussi les moments où l’on ne joue pas. Le soupir, un petit zigzag, dure 1 temps, comme une noire. Il existe un signe pour chaque durée. Pendant un silence, pose doucement la main sur les cordes pour les arrêter, et continue à compter dans ta tête.',
+    events: [ev([[2, 0]]), ev([]), ev([[2, 0]]), ev([]), ev([[2, 0]]), ev([[2, 0]]), ev([[2, 0]]), ev([])], rhythm: true,
+    quiz: { q: 'Que fais-tu pendant un soupir ?', options: ['J’arrête le son et je compte 1 temps', 'Je laisse sonner la note', 'Je passe tout de suite à la note suivante'], a: 0 },
+  },
+  {
+    id: 'techniques', title: 'Les petites lettres (facultatif)',
+    text: 'Tu débutes ? Écoute l’exemple par curiosité et passe à la pratique : tu reviendras ici plus tard. h = hammer-on : gratte la 1ʳᵉ note, puis frappe la suivante avec un doigt sans regratter. p = pull-off : retire le doigt en accrochant la corde. / et \\ = glisser vers le haut ou le bas du manche. b = bend : tire la corde pour monter la note. ~ = vibrato. x = note étouffée (un « tchk »). PM = palm mute : tranchant de la main posé près du chevalet.',
+    events: [ev([[3, 5]], 1), ev([[3, 7]], 1, { t: 'h' }), ev([[3, 5]], 2, { t: 'p' }), ev([[2, 5]], 1), ev([[2, 7]], 3, { t: '/' }), ev([[4, 8]], 2), ev([[4, 10]], 2, { t: 'b' }), ev([[5, 5]], 4, { t: '~' }), ev([[0, 'x'], [1, 'x'], [2, 'x']], 1), ev([[0, 0]], 1, { pm: 1 }), ev([[0, 0]], 1, { pm: 1 })],
+    quiz: { q: 'Que veut dire « 5h7 » ?', options: ['Je gratte la case 5, puis je frappe la case 7 sans regratter', 'Je gratte la case 5, puis je regratte la case 7', 'Je glisse de la case 5 à la case 7'], a: 0 },
   },
 ];
 
@@ -64,14 +96,28 @@ function playAll(events, bpm, from = 0) {
   const { starts } = timeline({ events });
   const t0 = c.currentTime + 0.1;
   const base = starts[from] ?? 0;
-  events.forEach((e, i) => { if (i >= from) playEvent(e, t0 + (starts[i] - base) * eighth); });
-  return { t0, eighth, starts, base };
+  const srcs = events.flatMap((e, i) => {
+    if (i < from) return [];
+    const notes = playEvent(e, t0 + (starts[i] - base) * eighth);
+    // un silence coupe la note qui le précède
+    if (events[i + 1] && !events[i + 1].n.length) notes.forEach((s) => s.stop(t0 + (starts[i + 1] - base) * eighth));
+    return notes;
+  });
+  return { t0, eighth, starts, base, srcs };
 }
 
 function usePlayer(events, bpm) {
   const [pos, setPos] = useState(-1);
   const run = useRef(null);
-  function stop() { if (run.current) cancelAnimationFrame(run.current.raf); run.current = null; setPos(-1); }
+  // cut : coupe aussi les notes déjà programmées (sinon la dernière finit de sonner)
+  function stop(cut = true) {
+    if (run.current) {
+      cancelAnimationFrame(run.current.raf);
+      if (cut) run.current.srcs.forEach((s) => { try { s.stop(); } catch { /* déjà finie */ } });
+    }
+    run.current = null;
+    setPos(-1);
+  }
   function play(from = 0) {
     stop();
     const p = playAll(events, bpm, from);
@@ -80,13 +126,13 @@ function usePlayer(events, bpm) {
       let k = -1;
       for (let i = 0; i < p.starts.length; i++) if (p.starts[i] <= t) k = i;
       const end = (p.starts.at(-1) ?? 0) + (events.at(-1)?.d ?? 0);
-      if (t > end) { stop(); return; }
+      if (t > end) { stop(false); return; }
       setPos(t < p.base ? -1 : k);
       run.current.raf = requestAnimationFrame(tick);
     };
-    run.current = { raf: requestAnimationFrame(tick) };
+    run.current = { raf: requestAnimationFrame(tick), srcs: p.srcs };
   }
-  useEffect(() => stop, [events]);
+  useEffect(() => () => stop(), [events]);
   return { pos, playing: pos >= 0 || !!run.current, play, stop };
 }
 
@@ -115,32 +161,56 @@ function Quiz({ quiz, done, onDone }) {
   );
 }
 
+// Ce que veut dire la note montrée, en toutes lettres
+function explain(e, fr) {
+  if (!e.n.length) return 'Silence : ne joue rien et compte.';
+  const played = e.n.filter(([, f]) => typeof f === 'number');
+  if (!played.length) return 'Cordes étouffées : gratte sans enfoncer, ça fait « tchk ».';
+  if (played.length > 1) return `${played.length} cordes en même temps : c’est un accord.`;
+  const [s, f] = played[0];
+  return `${where(s, f)} · note ${noteName(TUNING[s] + f, fr)}`.replace(/^c/, 'C');
+}
+
 function Learn({ fr }) {
   const [i, setI] = useStored('tabs-lesson', 0);
   const [done, setDone] = useStored('tabs-done', {});
   const L = LESSONS[Math.min(i, LESSONS.length - 1)];
   const player = usePlayer(L.events, 80);
   const [hi, setHi] = useState(null);
+  const [sel, setSel] = useState(0);
+  const [, setMode] = useStored('tabs-practice', 'decode');
+  const goPlay = () => { player.stop(); setMode('decode'); window.dispatchEvent(new CustomEvent('tabs-mode', { detail: 'jouer' })); };
+  useEffect(() => setSel(0), [L]);
+  const shown = Math.min(player.pos >= 0 ? player.pos : sel, L.events.length - 1);
+  const allNotes = useMemo(() => L.events.flatMap((e) => e.n), [L]);
   const nDone = LESSONS.filter((l) => done[l.id]).length;
   return (
     <div className="stage-box tabs-learn">
       <div className="row between">
-        <span className="muted small">Leçon {i + 1} / {LESSONS.length} · {nDone} réussie{nDone > 1 ? 's' : ''}</span>
+        <span className="muted small">{i < ESSENTIAL ? 'L’essentiel' : 'Pour aller plus loin'} · leçon {i + 1} / {LESSONS.length} · {nDone} réussie{nDone > 1 ? 's' : ''}</span>
         <div className="tabs-dots" aria-hidden="true">{LESSONS.map((l, k) => <i key={l.id} className={(done[l.id] ? 'ok' : '') + (k === i ? ' cur' : '')} />)}</div>
       </div>
       <h3>{L.title}</h3>
       <p>{L.text}</p>
-      <TabView events={L.events} cur={player.pos} fr={fr} label={'Exemple : ' + L.title} hiStr={hi}
-        onString={L.strings ? (s) => { setHi(s); pluck(TUNING[s]); } : undefined} />
+      <TabView events={L.events} cur={shown} fr={fr} label={'Exemple : ' + L.title} hiStr={hi} rhythm={L.rhythm} onPick={setSel}
+        onString={L.strings ? (s) => { setHi(s); setSel(s); pluck(TUNING[s]); } : undefined} />
+      <p className="neck-cap"><span className="muted">Sur le manche :</span> <b>{explain(L.events[shown], fr)}</b></p>
+      <MiniNeck notes={L.events[shown].n} all={allNotes} fr={fr} label={'Manche : ' + explain(L.events[shown], fr)} />
       <div className="row">
         <button type="button" id="lesson-play" onClick={() => (player.playing ? player.stop() : player.play())}>{player.playing ? '■ Arrêter' : '▶ Écouter l’exemple'}</button>
       </div>
       <Quiz quiz={L.quiz} done={!!done[L.id]} onDone={() => setDone({ ...done, [L.id]: true })} />
+      {i === ESSENTIAL - 1 && (
+        <div className="note-box">
+          <b>Tu as vu l’essentiel.</b> Tu peux déjà t’entraîner : les leçons suivantes peuvent attendre.
+          <div className="row tight"><button type="button" id="lesson-decode" onClick={goPlay}>M’entraîner à décoder →</button></div>
+        </div>
+      )}
       <div className="row between">
         <button type="button" id="lesson-prev" disabled={i === 0} onClick={() => { player.stop(); setHi(null); setI(i - 1); }}>← Précédente</button>
         {i < LESSONS.length - 1
           ? <button type="button" id="lesson-next" className="primary" onClick={() => { player.stop(); setHi(null); setI(i + 1); }}>Suivante →</button>
-          : <a className="btn primary" href="#tabs" onClick={() => window.dispatchEvent(new CustomEvent('tabs-mode', { detail: 'jouer' }))}>Passer à la pratique →</a>}
+          : <button type="button" id="lesson-end" className="primary" onClick={goPlay}>Passer à la pratique →</button>}
       </div>
     </div>
   );
@@ -286,7 +356,7 @@ function FollowTab({ fr, pitch, setOnFrame, pasted }) {
         ))}
       </div>
       <p className="muted">{song.tip}</p>
-      <TabView events={song.events} cur={player.playing ? player.pos : Math.min(k, n - 1)} marks={marks} fr={fr} bar={song.bar ?? 8} label={'Tablature : ' + song.name} />
+      <TabView events={song.events} cur={player.playing ? player.pos : Math.min(k, n - 1)} marks={marks} fr={fr} bar={song.bar ?? 8} rhythm={song.kind === 'Mélodie'} label={'Tablature : ' + song.name} />
       {!finished && !player.playing && song.events[k] && (
         <p className="tabs-ask">
           {listening ? 'Joue la note en surbrillance' : 'Note suivante'} : {song.events[k].n.length > 1 ? 'accord (une des notes suffit pour l’app)' : where(song.events[k].n[0][0], song.events[k].n[0][1])}
@@ -310,7 +380,7 @@ function FollowTab({ fr, pitch, setOnFrame, pasted }) {
 }
 
 function Practice({ fr, pasted }) {
-  const [mode, setMode] = useStored('tabs-practice', 'note');
+  const [mode, setMode] = useStored('tabs-practice', 'decode');
   const [heard, setHeard] = useState(null);
   const handler = useRef(null);
   const pitch = usePitch((fz) => {
@@ -320,14 +390,15 @@ function Practice({ fr, pasted }) {
   const setOnFrame = (fn) => { handler.current = fn; };
   return (
     <div className="stage-box tabs-play">
-      <Listen pitch={pitch} heard={heard} fr={fr} />
+      {mode !== 'decode' && <Listen pitch={pitch} heard={heard} fr={fr} />}
       <div className="seg" role="group" aria-label="Exercice">
+        <button type="button" id="mode-decode" aria-pressed={mode === 'decode'} onClick={() => { handler.current = null; pitch.stop(); setMode('decode'); }}>Décoder, sans guitare</button>
         <button type="button" id="mode-note" aria-pressed={mode === 'note'} onClick={() => setMode('note')}>Note par note</button>
         <button type="button" id="mode-follow" aria-pressed={mode === 'follow'} onClick={() => setMode('follow')}>Suivre une tab</button>
       </div>
-      {mode === 'note'
-        ? <NoteDrill fr={fr} pitch={pitch} setOnFrame={setOnFrame} />
-        : <FollowTab fr={fr} pitch={pitch} setOnFrame={setOnFrame} pasted={pasted} />}
+      {mode === 'decode' && <Decode fr={fr} />}
+      {mode === 'note' && <NoteDrill fr={fr} pitch={pitch} setOnFrame={setOnFrame} />}
+      {mode === 'follow' && <FollowTab fr={fr} pitch={pitch} setOnFrame={setOnFrame} pasted={pasted} />}
     </div>
   );
 }
@@ -371,7 +442,7 @@ export default function Tabs({ fr }) {
   const [text, setText] = useStored('tabs-paste', '');
   const pasted = useMemo(() => (text.trim() ? parseTab(text).events : null), [text]);
   const [, setSong] = useStored('tabs-song', 'clair');
-  const [, setMode] = useStored('tabs-practice', 'note');
+  const [, setMode] = useStored('tabs-practice', 'decode');
   useEffect(() => {
     const on = (e) => setPart(e.detail);
     window.addEventListener('tabs-mode', on);
@@ -387,8 +458,10 @@ export default function Tabs({ fr }) {
         <button type="button" id="part-apprendre" aria-pressed={part === 'apprendre'} onClick={() => setPart('apprendre')}>1. Apprendre</button>
         <button type="button" id="part-jouer" aria-pressed={part === 'jouer'} onClick={() => setPart('jouer')}>2. Jouer</button>
         <button type="button" id="part-coller" aria-pressed={part === 'coller'} onClick={() => setPart('coller')}>3. Coller une tab</button>
+        <button type="button" id="part-memo" aria-pressed={part === 'memo'} onClick={() => setPart('memo')}>Aide-mémoire</button>
       </div>
       {part === 'apprendre' && <Learn fr={fr} />}
+      {part === 'memo' && <Memo fr={fr} />}
       {part === 'jouer' && <Practice fr={fr} pasted={pasted} />}
       {part === 'coller' && <Paste fr={fr} text={text} setText={setText} onUse={() => { setSong('paste'); setMode('follow'); setPart('jouer'); }} />}
     </section>
