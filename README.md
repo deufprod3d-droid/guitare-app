@@ -54,6 +54,10 @@ Les données (progression, chansons, journal) restent dans le navigateur de chaq
 - `src/pages/` : une page par onglet
 - `src/components/ChordDiagram.jsx` : diagramme d'accord en SVG
 
+## Reconnaissance des accords
+
+Dans l'onglet Accords, l'app écoute (micro, ou entrée du Studio) et nomme l'accord joué : 12 fondamentales × 10 types (majeur, mineur, 7, m7, maj7, sus2, sus4, add9, 5, diminué), par comparaison du spectre avec des modèles d'accords harmoniques comprises. « 🎤 Vérifier » sous un diagramme indique si c'est le bon accord et quelles cordes ne sonnent pas.
+
 ## Tablatures
 
 Onglet pour apprendre à lire une tab : 7 leçons avec exemple à écouter et question, un exercice « note par note » et un mode « suivre une tab » où l'app écoute la guitare (micro, ou entrée du Studio) et attend chaque bonne note. Mélodies du domaine public (Au clair de la lune, Frère Jacques, Ode à la joie, Jingle Bells, Douce nuit). On peut aussi coller une tab texte trouvée sur Internet : elle est redessinée, jouée et utilisable dans l'exercice.

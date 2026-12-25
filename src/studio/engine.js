@@ -354,6 +354,14 @@ export function readTunerInput() {
   S.tunerAn.getFloatTimeDomainData(tunerBuf);
   return { buf: tunerBuf, sr: S.c.sampleRate };
 }
+// Analyseur branché sur l'entrée de la carte son (reconnaissance d'accords)
+export function inputAnalyser(fftSize = 16384) {
+  if (!S || !S.src) return null;
+  const an = S.c.createAnalyser();
+  an.fftSize = fftSize;
+  S.trim.connect(an);
+  return { an, sr: S.c.sampleRate, release: () => { try { S.trim.disconnect(an); } catch { /* déjà débranché */ } } };
+}
 // IR de baffle intégrée : chargée à la demande, puis l'ampli se reconstruit avec
 const cabLoading = new Map();
 const revLoading = new Map();
